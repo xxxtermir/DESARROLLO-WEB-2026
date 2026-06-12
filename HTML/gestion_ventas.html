@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvorixTech — Gestión de Ventas</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style>
+    .pos-grid { display:grid; grid-template-columns:1fr 380px; gap:20px; }
+    @media(max-width:900px){ .pos-grid { grid-template-columns:1fr; } }
+    .cart-panel { position:sticky; top:calc(var(--topbar-h) + 28px); }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="menu_admin.html" class="pbar-brand">
+          <div class="pbar-brand-icon"><i class="fas fa-store"></i></div>
+          <div>
+            <div class="pbar-brand-name">InvorixTech</div>
+          </div>
+        </a>
+        <div class="pbar-divider"></div>
+        <div class="topbar-title"><i class="fas fa-cash-register"></i> Gestión de Ventas</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user">
+          <div class="user-avatar">AD</div>
+          <div><div class="user-name">Administrador</div><div class="user-role">Super Admin</div></div>
+        </div>
+        <a href="menu_admin.html" class="btn-pbar-back"><i class="fas fa-th-large"></i> Menú</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="page-header">
+        <h1>Punto de Venta</h1>
+        <p>Registra nuevas ventas, agrega productos al carrito y confirma la transacción</p>
+      </div>
+
+      <div class="pos-grid">
+
+        <!-- LEFT: PRODUCT SEARCH -->
+        <div>
+          <div class="card mb-3">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-user"></i> Datos del cliente</div>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="label-pos">Cliente</label>
+                  <select class="form-pos" id="clienteSelect">
+                    <option value="">— Cliente general —</option>
+                    <option>María López</option>
+                    <option>Carlos Ruiz</option>
+                    <option>Ana García</option>
+                    <option>Pedro Martínez</option>
+                    <option>Sofía Torres</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="label-pos">Método de pago</label>
+                  <select class="form-pos" id="metodoPago">
+                    <option>Efectivo</option>
+                    <option>Tarjeta de débito</option>
+                    <option>Tarjeta de crédito</option>
+                    <option>Transferencia</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-search"></i> Buscar producto</div>
+            </div>
+            <div class="card-body">
+              <div class="input-group-pos mb-3">
+                <input type="text" class="form-pos" id="searchProd" placeholder="Nombre o código del producto..." oninput="searchProducts()">
+                <button class="btn-pos primary"><i class="fas fa-search"></i></button>
+              </div>
+              <div id="productResults">
+                <div class="section-label">Productos disponibles</div>
+                <div id="productGrid" class="row g-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: CART -->
+        <div class="cart-panel">
+          <div class="card" style="height:100%;">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-shopping-cart"></i> Carrito</div>
+              <button class="btn-pos danger sm" onclick="clearCart()"><i class="fas fa-trash"></i> Vaciar</button>
+            </div>
+            <div style="overflow-y:auto; max-height:400px;">
+              <table class="table" id="cartTable">
+                <thead>
+                  <tr><th>Producto</th><th>Cant.</th><th>Subtotal</th><th></th></tr>
+                </thead>
+                <tbody id="cartBody">
+                  <tr id="cartEmpty">
+                    <td colspan="4">
+                      <div class="empty-state"><i class="fas fa-cart-shopping"></i><p>Carrito vacío</p></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-body" style="border-top:1px solid var(--border);">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span id="subtotalAmt">$0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Descuento</span>
+                <span class="text-success">-$0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-3" style="font-size:18px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;">
+                <span>Total</span>
+                <span id="totalAmt" class="text-primary">$0.00</span>
+              </div>
+              <button class="btn-pos success w-100 justify-content-center mb-2" onclick="confirmSale()">
+                <i class="fas fa-check-circle"></i> Confirmar Venta
+              </button>
+              <button class="btn-pos secondary w-100 justify-content-center" onclick="clearCart()">
+                <i class="fas fa-xmark"></i> Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CANTIDAD -->
+<div class="modal-overlay" id="modalQty">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-hdr">
+      <div class="modal-hdr-title"><i class="fas fa-plus"></i> Agregar al carrito</div>
+      <button class="modal-close" onclick="closeModal('modalQty')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-bdy">
+      <p class="fw-600 mb-1" id="qtyProductName"></p>
+      <p class="text-muted mb-3" id="qtyProductPrice" style="font-size:13px;"></p>
+      <label class="label-pos">Cantidad</label>
+      <input type="number" class="form-pos" id="qtyInput" min="1" value="1">
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-pos secondary" onclick="closeModal('modalQty')">Cancelar</button>
+      <button class="btn-pos primary" onclick="addToCart()"><i class="fas fa-cart-plus"></i> Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RECIBO -->
+<div class="modal-overlay" id="modalRecibo">
+  <div class="modal-box lg">
+    <div class="modal-hdr">
+      <div class="modal-hdr-title"><i class="fas fa-receipt"></i> Venta Confirmada</div>
+      <button class="modal-close" onclick="closeModal('modalRecibo')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-bdy" id="reciboContent" style="font-size:14px;"></div>
+    <div class="modal-ftr">
+      <button class="btn-pos outline" onclick="closeModal('modalRecibo')">Cerrar</button>
+      <button class="btn-pos primary" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="../JS/utils.js"></script>
+<script>
+let catalog = [];
+let cart = [];
+let selectedProduct = null;
+let clientes = [];
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── Cargar catálogo y clientes desde PHP ────────────────────────
+async function loadData() {
+  try {
+    const [prods, cli] = await Promise.all([
+      fetch('../PHP/api_productos.php').then(r => r.json()),
+      fetch('../PHP/api_clientes.php').then(r => r.json()),
+    ]);
+    catalog  = prods;
+    clientes = cli;
+    // Poblar select de clientes
+    const sel = document.getElementById('clienteSelect');
+    sel.innerHTML = '<option value="">Cliente general</option>' +
+      cli.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+    renderProducts(catalog);
+  } catch(e) { toast('Error al cargar catálogo', 'e'); }
+}
+
+function searchProducts() {
+  const q = document.getElementById('searchProd').value.toLowerCase();
+  renderProducts(catalog.filter(p => !q || p.nombre.toLowerCase().includes(q)));
+}
+
+function renderProducts(list) {
+  document.getElementById('productGrid').innerHTML = list.map(p => `
+    <div class="col-6">
+      <div class="card p-2" style="cursor:${p.stock>0?'pointer':'not-allowed'};opacity:${p.stock>0?1:.5};"
+           onclick="${p.stock>0 ? `openQty(${p.id})` : ''}">
+        <div style="font-size:11px;" class="text-muted mb-1">${p.categoria||''}</div>
+        <div class="fw-600" style="font-size:13px;">${p.nombre}</div>
+        <div class="d-flex justify-content-between align-items-center mt-1">
+          <span class="text-primary fw-600">$${parseFloat(p.precio_venta).toFixed(2)}</span>
+          <span style="font-size:11px;">${+p.stock > 0 ? `<span class="badge-pos badge-success">${p.stock} uds</span>` : '<span class="badge-pos badge-danger">Sin stock</span>'}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openQty(id) {
+  selectedProduct = catalog.find(p => p.id == id);
+  document.getElementById('qtyProductName').textContent  = selectedProduct.nombre;
+  document.getElementById('qtyProductPrice').textContent = `Precio: $${parseFloat(selectedProduct.precio_venta).toFixed(2)} | Disponible: ${selectedProduct.stock} uds`;
+  document.getElementById('qtyInput').value = 1;
+  document.getElementById('qtyInput').max   = selectedProduct.stock;
+  openModal('modalQty');
+}
+
+function addToCart() {
+  const qty = +document.getElementById('qtyInput').value;
+  if (!qty || qty < 1) { toast('Cantidad inválida','e'); return; }
+  if (qty > +selectedProduct.stock) { toast('Stock insuficiente','e'); return; }
+  const existing = cart.find(i => i.id === selectedProduct.id);
+  if (existing) { existing.qty += qty; }
+  else { cart.push({ ...selectedProduct, qty, precio: parseFloat(selectedProduct.precio_venta) }); }
+  closeModal('modalQty');
+  renderCart();
+  toast(`"${selectedProduct.nombre}" agregado al carrito`, 's');
+}
+
+function renderCart() {
+  const tbody = document.getElementById('cartBody');
+  if (!cart.length) {
+    tbody.innerHTML = '<tr id="cartEmpty"><td colspan="4"><div class="empty-state"><i class="fas fa-cart-shopping"></i><p>Carrito vacío</p></div></td></tr>';
+    document.getElementById('subtotalAmt').textContent = '$0.00';
+    document.getElementById('totalAmt').textContent    = '$0.00';
+    return;
+  }
+  const total = cart.reduce((s, i) => s + i.precio * i.qty, 0);
+  tbody.innerHTML = cart.map((i, idx) => `
+    <tr>
+      <td style="font-size:12.5px;" class="fw-600">${i.nombre}</td>
+      <td>
+        <div class="d-flex align-items-center gap-1">
+          <button class="btn-pos secondary sm icon-only" onclick="changeQty(${idx},-1)"><i class="fas fa-minus"></i></button>
+          <span style="min-width:22px;text-align:center;">${i.qty}</span>
+          <button class="btn-pos secondary sm icon-only" onclick="changeQty(${idx},1)"><i class="fas fa-plus"></i></button>
+        </div>
+      </td>
+      <td class="fw-600">$${(i.precio*i.qty).toFixed(2)}</td>
+      <td><button class="btn-pos danger sm icon-only" onclick="removeItem(${idx})"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('');
+  document.getElementById('subtotalAmt').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('totalAmt').textContent    = `$${total.toFixed(2)}`;
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+function removeItem(idx) { cart.splice(idx, 1); renderCart(); }
+function clearCart()     { cart = []; renderCart(); }
+
+async function confirmSale() {
+  if (!cart.length) { toast('El carrito está vacío','e'); return; }
+  const id_cliente    = document.getElementById('clienteSelect').value || null;
+  const clienteNombre = id_cliente
+    ? (clientes.find(c => c.id == id_cliente)?.nombre || 'Cliente general')
+    : 'Cliente general';
+  const metodo   = document.getElementById('metodoPago').value;
+  const subtotal = cart.reduce((s, i) => s + i.precio * i.qty, 0);
+  const iva      = subtotal * 0.16;
+  const total    = subtotal + iva;
+  const body = {
+    id_cliente, metodo_pago: metodo,
+    subtotal: subtotal.toFixed(2),
+    iva:      iva.toFixed(2),
+    total:    total.toFixed(2),
+    items: cart.map(i => ({ id_producto: i.id, cantidad: i.qty, precio_unitario: i.precio })),
+  };
+  try {
+    const res  = await fetch('../PHP/api_ventas.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!data.ok) { toast('Error al registrar venta: ' + data.msg, 'e'); return; }
+    document.getElementById('reciboContent').innerHTML = `
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#4f46e5,#06b6d4);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+          <i class="fas fa-receipt" style="font-size:22px;color:#fff;"></i>
+        </div>
+        <div style="font-size:18px;font-weight:700;">InvorixTech</div>
+        <div style="color:var(--muted);font-size:12px;">Comprobante de venta</div>
+      </div>
+      <div class="d-flex justify-content-between mb-1"><span class="text-muted">N° Orden</span><span class="fw-600">${data.codigo}</span></div>
+      <div class="d-flex justify-content-between mb-1"><span class="text-muted">Cliente</span><span>${clienteNombre}</span></div>
+      <div class="d-flex justify-content-between mb-3"><span class="text-muted">Método</span><span>${metodo}</span></div>
+      <table class="table" style="font-size:13px;">
+        <thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+        <tbody>${cart.map(i=>`<tr><td>${i.nombre}</td><td>${i.qty}</td><td>$${i.precio.toFixed(2)}</td><td>$${(i.precio*i.qty).toFixed(2)}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="d-flex justify-content-between" style="font-size:18px;font-weight:700;border-top:2px solid var(--border);padding-top:12px;">
+        <span>TOTAL</span><span class="text-primary">$${total.toFixed(2)}</span>
+      </div>`;
+    clearCart();
+    openModal('modalRecibo');
+    toast('Venta confirmada exitosamente', 's');
+  } catch(e) { toast('Error de conexión al registrar venta', 'e'); }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+loadData();
+</script>
+<script src="../JS/session.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

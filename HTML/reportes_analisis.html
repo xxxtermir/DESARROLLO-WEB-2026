@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvorixTech — Reportes y Análisis</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .chart-container { position:relative; height:260px; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="menu_admin.html" class="pbar-brand">
+          <div class="pbar-brand-icon"><i class="fas fa-store"></i></div>
+          <div>
+            <div class="pbar-brand-name">InvorixTech</div>
+          </div>
+        </a>
+        <div class="pbar-divider"></div>
+        <div class="topbar-title"><i class="fas fa-chart-bar"></i> Reportes y Análisis</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user">
+          <div class="user-avatar">AD</div>
+          <div><div class="user-name">Administrador</div><div class="user-role">Super Admin</div></div>
+        </div>
+        <a href="menu_admin.html" class="btn-pbar-back"><i class="fas fa-th-large"></i> Menú</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h1>Reportes y Análisis</h1>
+          <p>Visualiza el rendimiento del negocio con gráficos y estadísticas</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <input type="date" class="form-pos sm" id="dateFrom" style="width:auto;">
+          <span class="text-muted">—</span>
+          <input type="date" class="form-pos sm" id="dateTo" style="width:auto;">
+          <button class="btn-pos primary sm"><i class="fas fa-filter"></i> Filtrar</button>
+          <button class="btn-pos outline sm"><i class="fas fa-file-pdf"></i> Exportar</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon primary"><i class="fas fa-dollar-sign"></i></div>
+            <div><div class="stat-value" id="stat-ingresos">&hellip;</div><div class="stat-label">Ingresos totales</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon success"><i class="fas fa-receipt"></i></div>
+            <div><div class="stat-value" id="stat-ventas-real">&hellip;</div><div class="stat-label">Ventas realizadas</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon warning"><i class="fas fa-award"></i></div>
+            <div><div class="stat-value" id="stat-top-producto">&hellip;</div><div class="stat-label">Producto m&aacute;s vendido</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon cyan"><i class="fas fa-calculator"></i></div>
+            <div><div class="stat-value" id="stat-ticket-prom">&hellip;</div><div class="stat-label">Ticket promedio</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row 1 -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-line"></i> Ventas mensuales (2026)</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container"><canvas id="chartVentas"></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-pie"></i> Ventas por categoría</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container"><canvas id="chartCat"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row 2 -->
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-bar"></i> Top 5 productos más vendidos</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container"><canvas id="chartTop"></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-table-list"></i> Resumen por mes</div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="table">
+                <thead>
+                  <tr><th>Mes</th><th>Ventas</th><th>Órdenes</th><th>Ticket prom.</th><th>Variación</th></tr>
+                </thead>
+                <tbody id="resumenMesesBody">
+                  <tr><td colspan="5" class="text-center text-muted">Cargando&hellip;</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="../JS/utils.js"></script>
+<script>
+const primary = '#4f46e5', success = '#10b981', warning = '#f59e0b', cyan = '#06b6d4', danger = '#ef4444';
+const gridColor = 'rgba(0,0,0,.06)';
+
+let chartVentas, chartCat, chartTop;
+
+function initCharts(d) {
+  if (chartVentas) chartVentas.destroy();
+  if (chartCat)    chartCat.destroy();
+  if (chartTop)    chartTop.destroy();
+
+  chartVentas = new Chart(document.getElementById('chartVentas'), {
+    type: 'line',
+    data: {
+      labels:   d.meses.map(m => m.mes),
+      datasets: [{ label:'Ingresos ($)', data: d.meses.map(m => parseFloat(m.total)),
+        borderColor: primary, backgroundColor: 'rgba(79,70,229,.08)',
+        fill:true, tension:.4, pointRadius:5, pointBackgroundColor: primary }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ color:gridColor } }, y:{ grid:{ color:gridColor }, ticks:{ callback: v=>'$'+v.toLocaleString() } } }
+    }
+  });
+
+  chartCat = new Chart(document.getElementById('chartCat'), {
+    type: 'doughnut',
+    data: {
+      labels:   d.categorias.map(c => c.nombre),
+      datasets: [{ data: d.categorias.map(c => parseFloat(c.total)),
+        backgroundColor:[primary,success,warning,cyan,danger,'#8b5cf6'], borderWidth:0 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11 } } } } }
+  });
+
+  chartTop = new Chart(document.getElementById('chartTop'), {
+    type: 'bar',
+    data: {
+      labels:   d.top_productos.map(p => p.nombre),
+      datasets: [{ label:'Unidades', data: d.top_productos.map(p => +p.qty),
+        backgroundColor:[primary,success,warning,cyan,danger], borderRadius:6 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ display:false } }, y:{ grid:{ color:gridColor } } }
+    }
+  });
+}
+
+async function loadDashboard() {
+  try {
+    const d = await fetch('../PHP/api_dashboard.php').then(r => r.json());
+
+    // KPIs
+    document.getElementById('stat-ingresos').textContent    = '$' + d.ventas_mes.toLocaleString('es-ES', {minimumFractionDigits:2});
+    document.getElementById('stat-ventas-real').textContent = d.ordenes_mes;
+    const top = d.top_productos && d.top_productos[0];
+    document.getElementById('stat-top-producto').textContent = top ? top.nombre : '—';
+    const ticketProm = d.ordenes_mes > 0 ? d.ventas_mes / d.ordenes_mes : 0;
+    document.getElementById('stat-ticket-prom').textContent  = '$' + ticketProm.toLocaleString('es-ES', {minimumFractionDigits:2});
+
+    // Monthly summary table
+    const tbody = document.getElementById('resumenMesesBody');
+    if (d.meses && d.meses.length) {
+      let prevTotal = null;
+      tbody.innerHTML = d.meses.map(m => {
+        const t  = parseFloat(m.total);
+        const ord = parseInt(m.ordenes) || 0;
+        const tp  = ord > 0 ? (t / ord).toLocaleString('es-ES',{minimumFractionDigits:2}) : '—';
+        let badge = '<span class="badge-pos badge-muted">Base</span>';
+        if (prevTotal !== null) {
+          const pct = prevTotal > 0 ? ((t - prevTotal) / prevTotal * 100).toFixed(1) : 0;
+          badge = `<span class="badge-pos ${pct >= 0 ? 'badge-success' : 'badge-danger'}">${pct >= 0 ? '+' : ''}${pct}%</span>`;
+        }
+        prevTotal = t;
+        return `<tr><td>${m.mes}</td><td class="fw-600">$${t.toLocaleString('es-ES',{minimumFractionDigits:2})}</td><td>${ord || '—'}</td><td>${tp ? '$'+tp : '—'}</td><td>${badge}</td></tr>`;
+      }).join('');
+    } else {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Sin datos</td></tr>';
+    }
+
+    initCharts(d);
+  } catch(e) {
+    initCharts({ meses:[], categorias:[], top_productos:[] });
+  }
+}
+
+loadDashboard();
+</script>
+<script src="../JS/session.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

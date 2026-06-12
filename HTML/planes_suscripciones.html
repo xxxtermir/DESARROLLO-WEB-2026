@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Planes - Admin</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../CSS/estilos.css">
+</head>
+<body>
+    <div class="hub-container">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="hub-sidebar">
+            <div class="sidebar-header">
+                <h5 style="margin: 0;"><i class="fas fa-chart-line"></i> InvorixTech</h5>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <button class="btn btn-sm btn-danger w-100 mt-3" onclick="if(confirm('¿Cerrar sesión?')) InvorixSession.logout(); return false;">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="hub-main">
+            <!-- Topbar -->
+            <div class="hub-topbar">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 style="margin: 0; font-size: 24px; font-weight: 700;"><i class="fas fa-layer-group"></i> Gestión de Planes y Suscripciones</h1>
+                    <div class="d-flex gap-3 align-items-center">
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevaSuscripcion">
+                            <i class="fas fa-plus"></i> Nueva Suscripción
+                        </button>
+                        <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#modalGestionarPlanes">
+                            <i class="fas fa-cog"></i> Gestionar Planes
+                        </button>
+                        <div class="hub-user-info">
+                            <span class="user-name">Usuario</span>
+                            <span class="user-role">Rol</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="hub-content">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-4" style="border-bottom: 2px solid var(--border);">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-tab="suscripciones" onclick="mostrarSuscripciones(); return false;">
+                            <i class="fas fa-users"></i> Suscripciones por Cliente
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-tab="planes" onclick="mostrarPlanes(); return false;">
+                            <i class="fas fa-layer-group"></i> Catálogo de Planes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-tab="ingresos" onclick="mostrarIngresos(); return false;">
+                            <i class="fas fa-chart-line"></i> Ingresos Recurrentes
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Tab: Suscripciones -->
+                <div id="tabSuscripciones">
+                    <div class="table-responsive">
+                        <table class="table table-hover" style="font-size: 13px;">
+                            <thead style="background: rgba(79,70,229,.05); font-weight: 600;">
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Plan Actual</th>
+                                    <th>Fecha Inicio</th>
+                                    <th>Fecha Vencimiento</th>
+                                    <th>Estado</th>
+                                    <th>Valor Pago</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableSuscripciones">
+                                <tr><td colspan="7" class="text-center text-muted py-4">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab: Planes -->
+                <div id="tabPlanes" style="display: none;">
+                    <div class="row" id="planesGrid"></div>
+                </div>
+
+                <!-- Tab: Ingresos -->
+                <div id="tabIngresos" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="card" style="border: 1px solid var(--border);">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">MRR (Ingresos Mensuales Recurrentes)</h6>
+                                    <h2 style="font-weight: 700; color: var(--primary);">$<span id="mrr">0</span></h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card" style="border: 1px solid var(--border);">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">ARR (Ingresos Anuales Recurrentes)</h6>
+                                    <h2 style="font-weight: 700; color: var(--primary);">$<span id="arr">0</span></h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card" style="border: 1px solid var(--border);">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Suscripciones Activas</h6>
+                                    <h2 style="font-weight: 700; color: var(--success);"><span id="activeSubs">0</span></h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card" style="border: 1px solid var(--border);">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Vencimientos 30 días</h6>
+                                    <h2 style="font-weight: 700; color: var(--warning);"><span id="expiring">0</span></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Nueva Suscripción -->
+    <div class="modal fade" id="modalNuevaSuscripcion" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Contratar Nuevo Plan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formNuevaSuscripcion">
+                        <div class="mb-3">
+                            <label class="form-label">Cliente *</label>
+                            <select id="cliente_id" class="form-control" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Plan *</label>
+                            <select id="plan_id" class="form-control" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Método de Pago</label>
+                            <select id="metodo_pago" class="form-control">
+                                <option>Tarjeta</option>
+                                <option>PSE</option>
+                                <option>Transferencia</option>
+                                <option>Contado</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Valor Pagado ($)</label>
+                            <input type="number" id="valor_pagado" class="form-control" step="0.01" min="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarSuscripcion()">Contratar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Gestionar Planes -->
+    <div class="modal fade" id="modalGestionarPlanes" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Gestionar Planes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <button class="btn btn-sm btn-primary mb-3" data-bs-toggle="collapse" data-bs-target="#formNuevoPlan">
+                        <i class="fas fa-plus"></i> Crear Nuevo Plan
+                    </button>
+                    <div id="formNuevoPlan" class="collapse mb-4">
+                        <div class="card p-3">
+                            <input type="text" id="nombre_plan" class="form-control mb-2" placeholder="Nombre del plan">
+                            <textarea id="descripcion_plan" class="form-control mb-2" placeholder="Descripción" rows="2"></textarea>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="number" id="precio_mes_plan" class="form-control mb-2" placeholder="Precio/mes" step="0.01" min="0">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="number" id="precio_ano_plan" class="form-control mb-2" placeholder="Precio/año" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-success" onclick="crearNuevoPlan()">Guardar Plan</button>
+                        </div>
+                    </div>
+                    <div id="listadoPlanes"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../JS/utils.js"></script>
+    <script src="../JS/session.js"></script>
+    <script>
+        const API_BASE = '../PHP';
+
+        async function loadSuscripciones() {
+            try {
+                const response = await fetch(`${API_BASE}/api_suscripciones.php`);
+                const result = await response.json();
+                
+                if (result.ok) {
+                    const table = document.getElementById('tableSuscripciones');
+                    table.innerHTML = '';
+                    
+                    if (result.data.length === 0) {
+                        table.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Sin suscripciones</td></tr>';
+                        return;
+                    }
+                    
+                    result.data.forEach(sub => {
+                        const row = document.createElement('tr');
+                        const estado = sub.estado === 'Activa' ? '<span class="badge bg-success">Activa</span>' : 
+                                      sub.estado === 'Vencida' ? '<span class="badge bg-warning">Vencida</span>' : 
+                                      '<span class="badge bg-danger">Cancelada</span>';
+                        
+                        row.innerHTML = `
+                            <td><strong>${sub.cliente_nombre}</strong></td>
+                            <td>${sub.plan_nombre}</td>
+                            <td>${new Date(sub.fecha_inicio).toLocaleDateString('es-CO')}</td>
+                            <td>${sub.fecha_fin ? new Date(sub.fecha_fin).toLocaleDateString('es-CO') : 'Indefinido'}</td>
+                            <td>${estado}</td>
+                            <td>$${parseFloat(sub.valor_pagado).toLocaleString('es-CO')}</td>
+                            <td>
+                                <button class="btn btn-xs btn-warning" onclick="editarSuscripcion(${sub.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        `;
+                        table.appendChild(row);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function loadPlanes() {
+            try {
+                const response = await fetch(`${API_BASE}/api_planes.php`);
+                const result = await response.json();
+                
+                if (result.ok) {
+                    const grid = document.getElementById('planesGrid');
+                    const select = document.getElementById('plan_id');
+                    grid.innerHTML = '';
+                    select.innerHTML = '<option value="">-- Seleccionar --</option>';
+                    
+                    result.data.forEach(plan => {
+                        // Grid
+                        const card = document.createElement('div');
+                        card.className = 'col-md-6 mb-3';
+                        card.innerHTML = `
+                            <div class="card h-100" style="border: 1px solid var(--border);">
+                                <div class="card-body">
+                                    <h5 class="card-title">${plan.nombre}</h5>
+                                    <p class="text-muted mb-2" style="font-size: 13px;">${plan.descripcion}</p>
+                                    <h3 style="color: var(--primary); font-weight: 700;">$${parseFloat(plan.precio_mes).toLocaleString('es-CO')}<small style="font-size: 14px;">/mes</small></h3>
+                                    <p style="font-size: 12px; color: var(--muted);">$${parseFloat(plan.precio_ano).toLocaleString('es-CO')}/año</p>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                        
+                        // Select
+                        const option = document.createElement('option');
+                        option.value = plan.id;
+                        option.textContent = `${plan.nombre} - $${parseFloat(plan.precio_mes).toLocaleString('es-CO')}/mes`;
+                        select.appendChild(option);
+                    });
+                    
+                    // Listado para gestión
+                    const listado = document.getElementById('listadoPlanes');
+                    listado.innerHTML = '';
+                    result.data.forEach(plan => {
+                        const div = document.createElement('div');
+                        div.className = 'card mb-2';
+                        div.innerHTML = `
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">${plan.nombre}</h6>
+                                    <small class="text-muted">$${parseFloat(plan.precio_mes).toLocaleString('es-CO')}/mes</small>
+                                </div>
+                                <button class="btn btn-sm btn-danger" onclick="eliminarPlan(${plan.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                        listado.appendChild(div);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function loadClientes() {
+            try {
+                const response = await fetch(`${API_BASE}/api_clientes.php`);
+                const result = await response.json();
+                
+                if (result.ok) {
+                    const select = document.getElementById('cliente_id');
+                    select.innerHTML = '<option value="">-- Seleccionar cliente --</option>';
+                    result.data.forEach(cliente => {
+                        const option = document.createElement('option');
+                        option.value = cliente.id;
+                        option.textContent = cliente.nombre;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function guardarSuscripcion() {
+            const data = {
+                id_cliente: parseInt(document.getElementById('cliente_id').value),
+                id_plan: parseInt(document.getElementById('plan_id').value),
+                metodo_pago: document.getElementById('metodo_pago').value,
+                valor_pagado: parseFloat(document.getElementById('valor_pagado').value) || 0
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api_suscripciones.php`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.ok) {
+                    alert('Suscripción creada exitosamente');
+                    document.getElementById('formNuevaSuscripcion').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('modalNuevaSuscripcion')).hide();
+                    loadSuscripciones();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al crear suscripción');
+            }
+        }
+
+        async function crearNuevoPlan() {
+            const data = {
+                nombre: document.getElementById('nombre_plan').value,
+                descripcion: document.getElementById('descripcion_plan').value,
+                precio_mes: parseFloat(document.getElementById('precio_mes_plan').value) || 0,
+                precio_ano: parseFloat(document.getElementById('precio_ano_plan').value) || 0,
+                funcionalidades: {}
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api_planes.php`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.ok) {
+                    alert('Plan creado exitosamente');
+                    loadPlanes();
+                    document.getElementById('nombre_plan').value = '';
+                    document.getElementById('descripcion_plan').value = '';
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al crear plan');
+            }
+        }
+
+        function mostrarSuscripciones() {
+            document.getElementById('tabSuscripciones').style.display = 'block';
+            document.getElementById('tabPlanes').style.display = 'none';
+            document.getElementById('tabIngresos').style.display = 'none';
+            loadSuscripciones();
+        }
+
+        function mostrarPlanes() {
+            document.getElementById('tabSuscripciones').style.display = 'none';
+            document.getElementById('tabPlanes').style.display = 'block';
+            document.getElementById('tabIngresos').style.display = 'none';
+            loadPlanes();
+        }
+
+        function mostrarIngresos() {
+            document.getElementById('tabSuscripciones').style.display = 'none';
+            document.getElementById('tabPlanes').style.display = 'none';
+            document.getElementById('tabIngresos').style.display = 'block';
+            calcularIngresos();
+        }
+
+        async function calcularIngresos() {
+            try {
+                const response = await fetch(`${API_BASE}/api_suscripciones.php`);
+                const result = await response.json();
+                
+                if (result.ok) {
+                    let mrr = 0, activas = 0, expiring = 0;
+                    const hoy = new Date();
+                    
+                    result.data.forEach(sub => {
+                        if (sub.estado === 'Activa') {
+                            activas++;
+                            mrr += parseFloat(sub.precio_mes) || 0;
+                            
+                            // Verificar vencimientos próximos
+                            const fecha_fin = new Date(sub.fecha_fin);
+                            const dias = Math.floor((fecha_fin - hoy) / (1000 * 60 * 60 * 24));
+                            if (dias > 0 && dias <= 30) expiring++;
+                        }
+                    });
+                    
+                    document.getElementById('mrr').textContent = mrr.toLocaleString('es-CO', {maximumFractionDigits: 0});
+                    document.getElementById('arr').textContent = (mrr * 12).toLocaleString('es-CO', {maximumFractionDigits: 0});
+                    document.getElementById('activeSubs').textContent = activas;
+                    document.getElementById('expiring').textContent = expiring;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadClientes();
+            loadPlanes();
+            loadSuscripciones();
+        });
+    </script>
+</body>
+</html>

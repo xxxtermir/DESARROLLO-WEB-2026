@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvorixTech - Software de Facturación y Gestión Empresarial</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./CSS/estilos.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* Topbar */
+        .navbar { background: rgba(255,255,255,.98); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+        .navbar-brand { font-weight: 700; font-size: 20px; color: var(--primary) !important; }
+        .btn-header { background: var(--primary); color: #fff; border: none; padding: 8px 24px; border-radius: 8px; }
+        .btn-header:hover { background: var(--primary-dark); color: #fff; }
+        
+        /* Hero Section */
+        .hero { padding: 120px 0; text-align: center; background: linear-gradient(135deg, rgba(79,70,229,.05) 0%, rgba(6,182,212,.05) 100%); }
+        .hero h1 { font-size: 52px; font-weight: 700; color: var(--text); margin-bottom: 24px; }
+        .hero p { font-size: 18px; color: var(--muted); margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        
+        /* CTA Buttons */
+        .cta-primary { background: var(--primary); color: #fff; padding: 12px 32px; border-radius: 8px; border: none; font-weight: 600; }
+        .cta-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,.2); }
+        .cta-secondary { background: transparent; color: var(--primary); padding: 12px 32px; border: 2px solid var(--primary); border-radius: 8px; font-weight: 600; }
+        .cta-secondary:hover { background: var(--primary); color: #fff; }
+        
+        /* Features Section */
+        .features { padding: 100px 0; }
+        .feature-card { text-align: center; padding: 40px 20px; border-radius: 12px; transition: all 0.3s; }
+        .feature-card:hover { transform: translateY(-8px); background: rgba(79,70,229,.05); }
+        .feature-icon { width: 64px; height: 64px; background: var(--primary); color: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; }
+        
+        /* Pricing Section */
+        .pricing { padding: 100px 0; background: rgba(79,70,229,.02); }
+        .pricing-card { background: #fff; border: 2px solid var(--border); border-radius: 16px; padding: 40px; transition: all 0.3s; position: relative; }
+        .pricing-card:hover { border-color: var(--primary); box-shadow: 0 20px 40px rgba(79,70,229,.1); transform: translateY(-4px); }
+        .pricing-card.featured { border-color: var(--primary); box-shadow: 0 20px 60px rgba(79,70,229,.15); transform: scale(1.05); }
+        .pricing-card.featured::before { content: 'MÁS POPULAR'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 4px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        
+        .plan-name { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+        .plan-price { font-size: 48px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+        .plan-period { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+        .plan-description { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+        
+        .plan-features { list-style: none; padding: 0; margin-bottom: 32px; }
+        .plan-features li { padding: 12px 0; border-bottom: 1px solid var(--border-2); color: var(--text); font-size: 14px; }
+        .plan-features li:last-child { border: none; }
+        .plan-features li::before { content: '✓'; color: var(--success); font-weight: 700; margin-right: 12px; }
+        
+        .plan-cta { width: 100%; padding: 12px; border-radius: 8px; border: none; font-weight: 600; font-size: 15px; cursor: pointer; }
+        .plan-cta.primary { background: var(--primary); color: #fff; }
+        .plan-cta.primary:hover { background: var(--primary-dark); }
+        .plan-cta.secondary { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        .plan-cta.secondary:hover { background: var(--primary); color: #fff; }
+        
+        /* Trial Badge */
+        .trial-badge { background: rgba(34,197,94,.1); color: var(--success); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; margin-bottom: 16px; }
+        
+        /* Footer */
+        .footer { background: var(--bg); border-top: 1px solid var(--border); padding: 60px 0 20px; }
+        .footer h6 { font-weight: 600; color: var(--text); margin-bottom: 16px; }
+        .footer a { color: var(--muted); text-decoration: none; font-size: 14px; }
+        .footer a:hover { color: var(--primary); }
+        .footer-divider { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-chart-line"></i> InvorixTech</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#features">Características</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#planes">Planes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#faq">Preguntas</a></li>
+                    <li class="nav-item ms-3">
+                        <a href="./HTML/login.html" class="btn btn-header"><i class="fas fa-sign-in-alt"></i> Ingresar</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1><i class="fas fa-rocket"></i> Gestión Empresarial Completa y Profesional</h1>
+            <p>InvorixTech es la solución integral para tu negocio. Facturación electrónica DIAN, inventario en tiempo real, CRM y reportes profesionales en una sola plataforma.</p>
+            <div>
+                <a href="#planes" class="cta-primary" style="display: inline-block; margin-right: 16px;"><i class="fas fa-check"></i> Comenzar Prueba Gratis</a>
+                <a href="./HTML/login.html" class="cta-secondary" style="display: inline-block; text-decoration: none;"><i class="fas fa-door-open"></i> Acceso a Mi Cuenta</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 style="font-size: 40px; font-weight: 700; color: var(--text);">¿Por qué elegir InvorixTech?</h2>
+                <p style="color: var(--muted); font-size: 18px;">Todo lo que necesita tu negocio para crecer</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <h4 style="font-weight: 600; color: var(--text);">Facturación DIAN</h4>
+                        <p style="color: var(--muted); font-size: 14px;">Emite facturas electrónicas certificadas por la DIAN. Cumplimiento 100% normativo.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-boxes"></i></div>
+                        <h4 style="font-weight: 600; color: var(--text);">Inventario en Tiempo Real</h4>
+                        <p style="color: var(--muted); font-size: 14px;">Control automático de stock, alertas de productos críticos y reportes de movimiento.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-users"></i></div>
+                        <h4 style="font-weight: 600; color: var(--text);">CRM Integrado</h4>
+                        <p style="color: var(--muted); font-size: 14px;">Gestiona oportunidades, seguimiento de clientes y negocios en un mismo lugar.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                        <h4 style="font-weight: 600; color: var(--text);">Reportes Avanzados</h4>
+                        <p style="color: var(--muted); font-size: 14px;">Análisis profundos de ventas, rentabilidad y desempeño con gráficos interactivos.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                        <h4 style="font-weight: 600; color: var(--text);">Seguridad y Control</h4>
+                        <p style="color: var(--muted); font-size: 14px;">RBAC completo, auditoría de cambios y permisos granulares por rol.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                        <h4 style="font-weight: 600; color: var(--text);">Acceso Desde Cualquier Lugar</h4>
+                        <p style="color: var(--muted); font-size: 14px;">Plataforma web responsive. Gestiona tu negocio desde PC, tablet o móvil.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="planes">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 style="font-size: 40px; font-weight: 700; color: var(--text);">Planes y Precios Transparentes</h2>
+                <p style="color: var(--muted); font-size: 18px;">Elige el plan perfecto para tu negocio. Cambiar de plan es fácil.</p>
+            </div>
+            <div class="row g-4" id="planesContainer">
+                <!-- Planes se cargan dinámicamente con JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section style="padding: 100px 0;" id="faq">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 style="font-size: 40px; font-weight: 700; color: var(--text);">Preguntas Frecuentes</h2>
+            </div>
+            <div class="row">
+                <div class="col-lg-8 offset-lg-2">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item" style="border: 1px solid var(--border);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    ¿Qué es la facturación electrónica DIAN?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: var(--muted);">
+                                    La facturación electrónica DIAN es el proceso de emitir facturas digitales certificadas por la Dirección de Impuestos y Aduanas Nacionales. InvorixTech genera documentos 100% compliant con normativa colombiana.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" style="border: 1px solid var(--border);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    ¿Puedo cambiar de plan en cualquier momento?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: var(--muted);">
+                                    Sí. Puedes upgrade o downgrade tu plan en cualquier momento. Los cambios se aplican al próximo ciclo de facturación.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" style="border: 1px solid var(--border);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ¿Cómo funciona la prueba de 14 días?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: var(--muted);">
+                                    Acceso completo a todas las funcionalidades por 14 días sin necesidad de tarjeta de crédito. Después, elige un plan de pago.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" style="border: 1px solid var(--border);">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    ¿Incluye soporte técnico?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: var(--muted);">
+                                    Sí. Todos los planes incluyen soporte. Básico: email. Profesional: chat. Empresarial: soporte dedicado 24/7.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Final -->
+    <section style="padding: 80px 0; background: var(--primary); color: #fff; text-align: center;">
+        <div class="container">
+            <h2 style="font-size: 36px; font-weight: 700; margin-bottom: 24px;">¿Listo para optimizar tu negocio?</h2>
+            <p style="font-size: 18px; margin-bottom: 32px; opacity: 0.9;">Comienza con la prueba gratuita de 14 días. Sin tarjeta requerida.</p>
+            <a href="#planes" class="btn btn-light" style="padding: 12px 32px; font-weight: 600;"><i class="fas fa-play-circle"></i> Comenzar Ahora</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h6><i class="fas fa-chart-line"></i> InvorixTech</h6>
+                    <p style="font-size: 13px; color: var(--muted);">Software de gestión empresarial inteligente para negocios en Colombia.</p>
+                </div>
+                <div class="col-md-3">
+                    <h6>Producto</h6>
+                    <a href="#features">Características</a><br>
+                    <a href="#planes">Planes</a><br>
+                    <a href="#faq">Preguntas Frecuentes</a>
+                </div>
+                <div class="col-md-3">
+                    <h6>Empresa</h6>
+                    <a href="#">Acerca de</a><br>
+                    <a href="#">Blog</a><br>
+                    <a href="#">Contacto</a>
+                </div>
+                <div class="col-md-3">
+                    <h6>Legal</h6>
+                    <a href="#">Términos de Servicio</a><br>
+                    <a href="#">Política de Privacidad</a><br>
+                    <a href="#">Cookies</a>
+                </div>
+            </div>
+            <div class="footer-divider text-center" style="color: var(--muted); font-size: 13px;">
+                © 2026 InvorixTech. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Cargar planes desde API
+        async function loadPlanes() {
+            try {
+                const response = await fetch('../PHP/api_planes.php');
+                const result = await response.json();
+                
+                if (result.ok) {
+                    const container = document.getElementById('planesContainer');
+                    container.innerHTML = '';
+                    
+                    result.data.forEach((plan, index) => {
+                        const features = plan.funcionalidades || {};
+                        const isTrip = plan.id === 4; // Prueba gratis
+                        const isFeatured = plan.id === 3; // Empresarial es featured
+                        
+                        const card = document.createElement('div');
+                        card.className = 'col-md-6 col-lg-3';
+                        card.innerHTML = `
+                            <div class="pricing-card ${isFeatured ? 'featured' : ''}">
+                                ${isTrip ? '<div class="trial-badge"><i class="fas fa-star"></i> PRUEBA GRATIS</div>' : ''}
+                                <h3 class="plan-name">${plan.nombre}</h3>
+                                <div class="plan-price">
+                                    ${isTrip ? '$ 0' : '$ ' + parseFloat(plan.precio_mes).toLocaleString('es-CO', {maximumFractionDigits: 0})}
+                                </div>
+                                <p class="plan-period">${isTrip ? 'por 14 días' : 'mes / ' + parseFloat(plan.precio_ano).toLocaleString('es-CO', {maximumFractionDigits: 0}) + ' año'}</p>
+                                <p class="plan-description">${plan.descripcion || ''}</p>
+                                <ul class="plan-features">
+                                    <li>Usuarios: ${features.usuarios === 'ilimitados' ? '∞' : features.usuarios || '1'}</li>
+                                    <li>Facturas/mes: ${features.facturas_mes === 'ilimitadas' ? '∞' : features.facturas_mes || '50'}</li>
+                                    <li>Soporte: ${features.soporte || 'Email'}</li>
+                                    ${features.crm ? '<li>CRM Integrado</li>' : '<li style="opacity: 0.5;">CRM Integrado</li>'}
+                                    ${features.integraciones ? '<li>Integraciones API</li>' : '<li style="opacity: 0.5;">Integraciones API</li>'}
+                                    ${features.facturacion_electronica ? '<li>Facturación DIAN</li>' : '<li style="opacity: 0.5;">Facturación DIAN</li>'}
+                                </ul>
+                                <button class="plan-cta ${isFeatured ? 'primary' : 'secondary'}" onclick="contratarPlan(${plan.id})">
+                                    ${isTrip ? 'Comenzar Prueba' : 'Elegir Plan'}
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando planes:', error);
+            }
+        }
+        
+        function contratarPlan(planId) {
+            // Redirigir al formulario de contratación (próximo paso)
+            alert('Funcionalidad de contratación próximamente. Plan ID: ' + planId);
+            // window.location.href = './HTML/checkout.html?plan=' + planId;
+        }
+        
+        // Cargar planes al iniciar
+        document.addEventListener('DOMContentLoaded', loadPlanes);
+    </script>
+</body>
+</html>

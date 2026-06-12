@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración DIAN | InvorixTech</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="../CSS/estilos.css" rel="stylesheet">
+    <style>
+        .config-card { border-radius: 12px; border: 2px solid #e2e8f0; padding: 24px; margin-bottom: 20px; transition: all 0.3s; }
+        .config-card:hover { border-color: #4f46e5; box-shadow: 0 4px 12px rgba(79,70,229,.1); }
+        .config-section { margin: 30px 0; }
+        .config-label { font-weight: 600; color: #1e293b; margin-bottom: 8px; }
+        .status-indicator { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .status-activo { background: #10b981; }
+        .status-inactivo { background: #94a3b8; }
+        .info-box { background: #f0f9ff; border-left: 4px solid #0ea5e9; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+        .info-box.warning { background: #fef3c7; border-left-color: #f59e0b; }
+        .info-box.danger { background: #fee2e2; border-left-color: #ef4444; }
+        .form-section { background: #f8fafc; padding: 20px; border-radius: 12px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+    <div class="container-lg">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-cog"></i> Configuración DIAN
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <span class="nav-link"><i class="fas fa-user-circle"></i> <span id="usuario-nombre"></span></span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:cerrarSesion()"><i class="fas fa-sign-out-alt"></i> Salir</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="container-lg mt-4 mb-4">
+    <!-- HEADER -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="fas fa-certificate"></i> Configuración Facturación DIAN</h1>
+            <p class="text-muted">Configura los parámetros necesarios para facturación electrónica</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div style="font-size: 14px;">
+                <span class="status-indicator status-inactivo" id="dian-status"></span>
+                <span id="dian-estado">Sin configurar</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORMACIÓN INICIAL -->
+    <div class="info-box">
+        <strong><i class="fas fa-info-circle"></i> Requisitos para Facturación DIAN:</strong>
+        <ul class="mb-0 mt-2">
+            <li>NIT y datos de la empresa verificados en DIAN</li>
+            <li>Certificado digital (.p12 o .pfx)</li>
+            <li>Resolución de numeración de facturas</li>
+            <li>Acceso a ambiente de pruebas o producción DIAN</li>
+        </ul>
+    </div>
+
+    <!-- CONFIGURACION GENERAL -->
+    <div class="config-card">
+        <h5><i class="fas fa-building"></i> Datos de la Empresa</h5>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <label class="config-label">NIT Empresa *</label>
+                <input type="text" id="config-dian_nit" class="form-control" placeholder="Ej: 900123456-7" onchange="guardarConfig('dian_nit', this.value)">
+                <small class="text-muted">Incluir dígito de verificación</small>
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">Razón Social *</label>
+                <input type="text" id="config-dian_razon_social" class="form-control" placeholder="Nombre de la empresa" onchange="guardarConfig('dian_razon_social', this.value)">
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="config-label">Email Empresa *</label>
+                <input type="email" id="config-dian_email" class="form-control" placeholder="contacto@empresa.com" onchange="guardarConfig('dian_email', this.value)">
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">Teléfono Empresa</label>
+                <input type="tel" id="config-dian_telefono" class="form-control" placeholder="+57 1 2345678" onchange="guardarConfig('dian_telefono', this.value)">
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <label class="config-label">Dirección</label>
+                <input type="text" id="config-dian_direccion" class="form-control" placeholder="Calle 123 #45-67" onchange="guardarConfig('dian_direccion', this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- CERTIFICADO Y CREDENCIALES -->
+    <div class="config-card">
+        <h5><i class="fas fa-key"></i> Certificado Digital</h5>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <label class="config-label">Ruta del Certificado (.p12) *</label>
+                <div class="input-group">
+                    <input type="text" id="config-dian_certificado_path" class="form-control" placeholder="C:\ruta\al\certificado.p12" onchange="guardarConfig('dian_certificado_path', this.value)">
+                    <button class="btn btn-outline-secondary" type="button" onclick="seleccionarCertificado()">
+                        <i class="fas fa-folder-open"></i> Seleccionar
+                    </button>
+                </div>
+                <small class="text-muted">Certificado en formato PKCS#12</small>
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">PIN del Certificado *</label>
+                <input type="password" id="config-dian_pin" class="form-control" placeholder="••••••••" onchange="guardarConfig('dian_pin', this.value)">
+                <small class="text-muted">Se guardará encriptado</small>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button class="btn btn-sm btn-outline-primary" onclick="validarCertificado()">
+                <i class="fas fa-check-circle"></i> Validar Certificado
+            </button>
+            <div id="estado-certificado" style="margin-top: 12px;"></div>
+        </div>
+    </div>
+
+    <!-- AMBIENTE DIAN -->
+    <div class="config-card">
+        <h5><i class="fas fa-cloud"></i> Ambiente DIAN</h5>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <label class="config-label">Ambiente *</label>
+                <select id="config-dian_ambiente" class="form-select" onchange="guardarConfig('dian_ambiente', this.value)">
+                    <option value="">Seleccionar...</option>
+                    <option value="1">Producción (1)</option>
+                    <option value="2">Pruebas (2)</option>
+                </select>
+                <small class="text-muted">Producción = Real | Pruebas = Desarrollo</small>
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">Software ID *</label>
+                <input type="text" id="config-dian_software_id" class="form-control" placeholder="ID asignado por DIAN" onchange="guardarConfig('dian_software_id', this.value)">
+                <small class="text-muted">Asignado por DIAN al registrarse</small>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="config-label">Software PIN *</label>
+                <input type="password" id="config-dian_software_pin" class="form-control" placeholder="••••••••" onchange="guardarConfig('dian_software_pin', this.value)">
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">URL Web Service DIAN</label>
+                <input type="url" id="config-dian_url_ws" class="form-control" placeholder="https://..." readonly>
+                <small class="text-muted">Se actualiza automáticamente según ambiente</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOLUCIÓN DE NUMERACIÓN -->
+    <div class="config-card">
+        <h5><i class="fas fa-file-pdf"></i> Resolución de Numeración</h5>
+        
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <label class="config-label">Número de Resolución</label>
+                <input type="text" id="config-dian_resolucion" class="form-control" placeholder="Ej: 2024000000-1" onchange="guardarConfig('dian_resolucion', this.value)">
+            </div>
+            <div class="col-md-4">
+                <label class="config-label">Prefijo de Factura</label>
+                <input type="text" id="config-dian_prefijo" class="form-control" placeholder="Ej: FV" maxlength="3" onchange="guardarConfig('dian_prefijo', this.value)">
+            </div>
+            <div class="col-md-4">
+                <label class="config-label">Número Inicial</label>
+                <input type="number" id="config-dian_numero_inicial" class="form-control" placeholder="1000" onchange="guardarConfig('dian_numero_inicial', this.value)">
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="config-label">Fecha Resolución</label>
+                <input type="date" id="config-dian_fecha_resolucion" class="form-control" onchange="guardarConfig('dian_fecha_resolucion', this.value)">
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">Fecha Vigencia Hasta</label>
+                <input type="date" id="config-dian_fecha_vigencia" class="form-control" onchange="guardarConfig('dian_fecha_vigencia', this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- PARAMETROS ADICIONALES -->
+    <div class="config-card">
+        <h5><i class="fas fa-sliders-h"></i> Parámetros Adicionales</h5>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <label class="config-label">
+                    <input type="checkbox" id="config-dian_factura_electronica" onchange="guardarConfig('dian_factura_electronica', this.checked ? 'true' : 'false')">
+                    Habilitar Facturación Electrónica
+                </label>
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">
+                    <input type="checkbox" id="config-dian_permite_ajustes" onchange="guardarConfig('dian_permite_ajustes', this.checked ? 'true' : 'false')">
+                    Permitir Notas de Ajuste
+                </label>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="config-label">Centro de Operaciones</label>
+                <input type="text" id="config-dian_centro_operaciones" class="form-control" placeholder="Bogotá, Colombia" onchange="guardarConfig('dian_centro_operaciones', this.value)">
+            </div>
+            <div class="col-md-6">
+                <label class="config-label">Responsable Técnico Email</label>
+                <input type="email" id="config-dian_responsable_email" class="form-control" placeholder="tecnico@empresa.com" onchange="guardarConfig('dian_responsable_email', this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- ESTADO Y ACCIONES -->
+    <div class="config-card" style="background: #f0fdf4; border-color: #10b981;">
+        <div class="row">
+            <div class="col-md-8">
+                <h5 class="mb-3"><i class="fas fa-check-circle"></i> Habilitar Facturación DIAN</h5>
+                <p class="text-muted mb-0">Una vez que toda la configuración esté completa y validada, habilita la facturación electrónica.</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button id="btn-habilitar" class="btn btn-success" onclick="habilitarDIAN()">
+                    <i class="fas fa-unlock"></i> Habilitar DIAN
+                </button>
+                <button id="btn-deshabilitar" class="btn btn-danger d-none" onclick="deshabilitarDIAN()">
+                    <i class="fas fa-lock"></i> Deshabilitar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUMEN DE FACTURAS -->
+    <div class="config-card">
+        <h5><i class="fas fa-receipt"></i> Resumen de Facturas</h5>
+        <div id="resumen-facturas" class="row mt-4">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h4 class="mb-0" id="fact-generadas">0</h4>
+                    <small class="text-muted">Generadas</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h4 class="mb-0" id="fact-enviadas">0</h4>
+                    <small class="text-muted">Enviadas</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h4 class="mb-0" id="fact-confirmadas">0</h4>
+                    <small class="text-muted">Confirmadas</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <h4 class="mb-0" id="fact-rechazadas">0</h4>
+                    <small class="text-muted">Rechazadas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../JS/utils.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        verificarSesion();
+        cargarConfiguracion();
+        cargarResumenFacturas();
+    });
+
+    async function cargarConfiguracion() {
+        try {
+            const resp = await fetch('../PHP/api_dian_config.php?action=getConfig');
+            const data = await resp.json();
+
+            if (data.success && data.data) {
+                const config = data.data;
+                
+                // Llenar formularios
+                Object.keys(config).forEach(clave => {
+                    const input = document.getElementById(`config-${clave}`);
+                    if (input) {
+                        if (input.type === 'checkbox') {
+                            input.checked = config[clave] === 'true' || config[clave] === '1';
+                        } else {
+                            input.value = config[clave];
+                        }
+                    }
+                });
+
+                // Actualizar estado DIAN
+                if (config.dian_habilitada === 'true' || config.dian_habilitada === '1') {
+                    document.getElementById('dian-status').classList.remove('status-inactivo');
+                    document.getElementById('dian-status').classList.add('status-activo');
+                    document.getElementById('dian-estado').textContent = 'Habilitada';
+                    document.getElementById('btn-habilitar').classList.add('d-none');
+                    document.getElementById('btn-deshabilitar').classList.remove('d-none');
+                }
+            }
+        } catch (e) {
+            console.error('Error cargando configuración:', e);
+        }
+    }
+
+    async function guardarConfig(clave, valor) {
+        try {
+            const resp = await fetch('../PHP/api_dian_config.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=updateConfig&clave=${clave}&valor=${encodeURIComponent(valor)}`
+            });
+            const data = await resp.json();
+
+            if (data.success) {
+                console.log(`✓ ${clave} guardado`);
+            }
+        } catch (e) {
+            console.error('Error guardando configuración:', e);
+        }
+    }
+
+    async function validarCertificado() {
+        const ruta = document.getElementById('config-dian_certificado_path').value;
+        const pin = document.getElementById('config-dian_pin').value;
+
+        if (!ruta || !pin) {
+            mostrarError('Por favor completa ruta y PIN del certificado');
+            return;
+        }
+
+        // Simulación de validación
+        const estado = document.getElementById('estado-certificado');
+        estado.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> Validando certificado...</div>';
+
+        try {
+            const resp = await fetch('../PHP/api_dian_config.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=validarCertificado&ruta_certificado=${encodeURIComponent(ruta)}&pin=${encodeURIComponent(pin)}`
+            });
+            const data = await resp.json();
+            if (!data.success) throw new Error(data.error || 'No fue posible validar el certificado');
+            const cert = data.data.certificado;
+            estado.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle"></i> Certificado valido. Vigente hasta ${cert.valid_to} (${cert.expires_in_days} dias).</div>`;
+        } catch (e) {
+            estado.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times-circle"></i> ${e.message}</div>`;
+        }
+    }
+
+    function seleccionarCertificado() {
+        alert('Selecciona el archivo .p12 desde tu servidor');
+    }
+
+    async function habilitarDIAN() {
+        if (!confirm('¿Habilitar facturación electrónica DIAN?')) return;
+
+        try {
+            const resp = await fetch('../PHP/api_dian_config.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=toggleDIAN&habilitada=true'
+            });
+            const data = await resp.json();
+
+            if (data.success) {
+                mostrarExito('DIAN habilitada correctamente');
+                setTimeout(() => location.reload(), 1000);
+            }
+        } catch (e) {
+            mostrarError('Error: ' + e.message);
+        }
+    }
+
+    async function deshabilitarDIAN() {
+        if (!confirm('¿Deshabilitar facturación electrónica DIAN?')) return;
+
+        try {
+            const resp = await fetch('../PHP/api_dian_config.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=toggleDIAN&habilitada=false'
+            });
+            const data = await resp.json();
+
+            if (data.success) {
+                mostrarExito('DIAN deshabilitada');
+                setTimeout(() => location.reload(), 1000);
+            }
+        } catch (e) {
+            mostrarError('Error: ' + e.message);
+        }
+    }
+
+    async function cargarResumenFacturas() {
+        try {
+            const resp = await fetch('../PHP/api_dian_config.php?action=resumen');
+            const data = await resp.json();
+
+            if (data.success && data.data) {
+                data.data.forEach(item => {
+                    document.getElementById(`fact-${item.estado.toLowerCase()}`)?.parentElement?.classList.add('d-none');
+                });
+
+                data.data.forEach(item => {
+                    const el = document.getElementById(`fact-${item.estado.toLowerCase()}`);
+                    if (el) el.textContent = item.cantidad;
+                });
+            }
+        } catch (e) {
+            console.error('Error cargando resumen:', e);
+        }
+    }
+
+    function mostrarError(msg) {
+        alert('❌ ' + msg);
+    }
+
+    function mostrarExito(msg) {
+        alert('✅ ' + msg);
+    }
+
+    function cerrarSesion() {
+        if (confirm('¿Cerrar sesión?')) {
+            window.location.href = 'login.html';
+        }
+    }
+</script>
+</body>
+</html>

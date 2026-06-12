@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvorixTech &mdash; Menú Principal</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+
+<div class="hub-wrapper">
+
+  <!-- ═══ TOPBAR ═══ -->
+  <header class="hub-topbar">
+    <a class="hub-brand" href="menu_admin.html">
+      <div class="hub-brand-icon"><i class="fas fa-store"></i></div>
+      <div>
+        <div class="hub-brand-name">InvorixTech</div>
+      </div>
+    </a>
+
+    <div class="hub-topbar-right">
+      <div class="hub-user-info">
+        <div class="hub-user-name" id="hubUserName">Administrador</div>
+        <div class="hub-user-role" id="hubUserRole">Super Admin</div>
+      </div>
+      <div class="hub-user-avatar" id="hubUserAvatar">AD</div>
+      <a href="#" class="btn-hub-logout"
+         onclick="if(confirm('¿Cerrar sesión?')) InvorixSession.logout(); return false;">
+        <i class="fas fa-right-from-bracket"></i> Cerrar sesi&oacute;n
+      </a>
+    </div>
+  </header>
+
+  <!-- ═══ KPI BAR ═══ -->
+  <div class="hub-kpi-bar">
+    <div class="stat-card">
+      <div class="stat-icon primary"><i class="fas fa-dollar-sign"></i></div>
+      <div style="flex:1;">
+        <div class="stat-value" id="kpi-ventas">&hellip;</div>
+        <div class="stat-label">Ventas del mes</div>
+        <span class="stat-change up" id="kpi-ventas-trend" style="display:none;"><i class="fas fa-arrow-trend-up me-1"></i><span id="kpi-ventas-pct"></span></span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon success"><i class="fas fa-receipt"></i></div>
+      <div style="flex:1;">
+        <div class="stat-value" id="kpi-ordenes">&hellip;</div>
+        <div class="stat-label">&Oacute;rdenes del mes</div>
+        <span class="stat-change up" id="kpi-ordenes-trend" style="display:none;"><i class="fas fa-arrow-trend-up me-1"></i><span id="kpi-ordenes-pct"></span></span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon warning"><i class="fas fa-boxes-stacked"></i></div>
+      <div style="flex:1;">
+        <div class="stat-value" id="kpi-productos">&hellip;</div>
+        <div class="stat-label">Productos en stock</div>
+        <span class="stat-change" id="kpi-stock-alert" style="display:none;"></span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon cyan"><i class="fas fa-users"></i></div>
+      <div style="flex:1;">
+        <div class="stat-value" id="kpi-clientes">&hellip;</div>
+        <div class="stat-label">Clientes registrados</div>
+        <span class="stat-change up" id="kpi-clientes-trend" style="display:none;"><i class="fas fa-user-plus me-1"></i><span id="kpi-clientes-lbl"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HUB BODY ═══ -->
+  <div class="hub-body">
+
+    <!-- Welcome -->
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4"
+         style="background:linear-gradient(135deg,#fff 0%,#f5f3ff 100%); border:1px solid rgba(79,70,229,.1); border-radius:18px; padding:22px 26px; box-shadow:0 2px 12px rgba(79,70,229,.07);">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(16,185,129,.2);"></div>
+          <span style="font-size:11px;font-weight:600;color:var(--success);text-transform:uppercase;letter-spacing:.8px;">En línea</span>
+        </div>
+        <h2 style="font-size:21px;font-weight:800;color:var(--text);margin-bottom:5px;letter-spacing:-.4px;">
+          Bienvenido, <span id="hubGreetName" style="color:var(--primary);">Administrador</span>
+        </h2>
+        <p style="color:var(--muted);font-size:13px;margin:0;display:flex;align-items:center;gap:6px;">
+          <i class="fas fa-calendar-days" style="color:var(--primary);font-size:12px;"></i>
+          <span id="fecha-hoy"></span>
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span id="alertBadge" style="display:none;" class="badge-pos badge-warning" style="font-size:12px;padding:6px 14px;">
+          <i class="fas fa-triangle-exclamation"></i> <span id="alertCount">0</span> alertas de stock
+        </span>
+        <a href="inventario.html" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(79,70,229,.3);transition:box-shadow .2s;"
+           onmouseover="this.style.boxShadow='0 6px 20px rgba(79,70,229,.45)'"
+           onmouseout="this.style.boxShadow='0 4px 14px rgba(79,70,229,.3)'">
+          <i class="fas fa-bolt"></i> Acceso rápido
+        </a>
+      </div>
+    </div>
+
+    <!-- ── Operaciones ── -->
+    <div class="hub-section-label">Operaciones</div>
+    <div class="hub-modules-grid mb-4">
+
+      <a href="inventario.html" class="hub-module-card hc-indigo"
+         data-roles="Administrador, Inventario">
+        <div class="hub-mod-icon"><i class="fas fa-boxes-stacked"></i></div>
+        <div class="hub-mod-name">Inventario</div>
+        <div class="hub-mod-desc">Productos, stock<br>y categor&iacute;as</div>
+      </a>
+
+      <a href="gestion_ventas.html" class="hub-module-card hc-green"
+         data-roles="Administrador, Cajero">
+        <div class="hub-mod-icon"><i class="fas fa-cash-register"></i></div>
+        <div class="hub-mod-name">Gesti&oacute;n de Ventas</div>
+        <div class="hub-mod-desc">Punto de venta<br>y carrito</div>
+      </a>
+
+      <a href="facturacion_finanzas.html" class="hub-module-card hc-amber"
+         data-roles="Administrador, Cajero, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div class="hub-mod-name">Facturaci&oacute;n y Finanzas</div>
+        <div class="hub-mod-desc">Facturas, cobros<br>y pagos</div>
+      </a>
+
+      <a href="gestion_clientes.html" class="hub-module-card hc-teal"
+         data-roles="Administrador, Cajero">
+        <div class="hub-mod-icon"><i class="fas fa-users"></i></div>
+        <div class="hub-mod-name">Gesti&oacute;n de Clientes</div>
+        <div class="hub-mod-desc">CRM y datos<br>de clientes</div>
+      </a>
+
+    </div>
+
+    <!-- ── Reportes e Informes ── -->
+    <div class="hub-section-label">Reportes e Informes</div>
+    <div class="hub-modules-grid mb-4">
+
+      <a href="reportes_analisis.html" class="hub-module-card hc-cyan"
+         data-roles="Administrador, Cajero, Inventario, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-chart-bar"></i></div>
+        <div class="hub-mod-name">Reportes y An&aacute;lisis</div>
+        <div class="hub-mod-desc">Gr&aacute;ficos y<br>estad&iacute;sticas</div>
+      </a>
+
+      <a href="informes_ventas.html" class="hub-module-card hc-indigo"
+         data-roles="Administrador, Cajero, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="hub-mod-name">Informe de Ventas</div>
+        <div class="hub-mod-desc">Historial y detalle<br>de transacciones</div>
+      </a>
+
+      <a href="informe_compras.html" class="hub-module-card hc-red"
+         data-roles="Administrador, Inventario, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-cart-flatbed"></i></div>
+        <div class="hub-mod-name">Informe de Compras</div>
+        <div class="hub-mod-desc">&Oacute;rdenes a<br>proveedores</div>
+      </a>
+
+    </div>
+
+    <!-- ── Gestión de Negocio ── -->
+    <div class="hub-section-label">Gestión de Negocio</div>
+    <div class="hub-modules-grid mb-4">
+
+      <a href="crm_oportunidades.html" class="hub-module-card hc-pink"
+         data-roles="Administrador, Cajero">
+        <div class="hub-mod-icon"><i class="fas fa-handshake"></i></div>
+        <div class="hub-mod-name">CRM - Oportunidades</div>
+        <div class="hub-mod-desc">Gestión de leads<br>y seguimiento</div>
+      </a>
+
+      <a href="planes_suscripciones.html" class="hub-module-card hc-violet"
+         data-roles="Administrador">
+        <div class="hub-mod-icon"><i class="fas fa-layer-group"></i></div>
+        <div class="hub-mod-name">Planes y Suscripciones</div>
+        <div class="hub-mod-desc">SaaS, planes de clientes<br>e ingresos recurrentes</div>
+      </a>
+
+      <a href="facturacion_dian.html" class="hub-module-card hc-emerald"
+         data-roles="Administrador, Cajero, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-certificate"></i></div>
+        <div class="hub-mod-name">Facturación DIAN</div>
+        <div class="hub-mod-desc">Facturas electrónicas<br>certificadas DIAN</div>
+      </a>
+
+    </div>
+
+    <!-- ── Contabilidad (Fase 2) ── -->
+    <div class="hub-section-label">Contabilidad y Finanzas</div>
+    <div class="hub-modules-grid mb-4">
+
+      <a href="contabilidad_asientos.html" class="hub-module-card hc-blue"
+         data-roles="Administrador, Contador">
+        <div class="hub-mod-icon"><i class="fas fa-pencil-alt"></i></div>
+        <div class="hub-mod-name">Asientos Contables</div>
+        <div class="hub-mod-desc">Registro de movimientos<br>contables</div>
+      </a>
+
+      <a href="contabilidad_reportes.html" class="hub-module-card hc-indigo"
+         data-roles="Administrador, Contador, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-book-open"></i></div>
+        <div class="hub-mod-name">Reportes Contables</div>
+        <div class="hub-mod-desc">Mayor, Balance General,<br>Estado de Resultados</div>
+      </a>
+
+      <a href="configuracion_dian.html" class="hub-module-card hc-cyan"
+         data-roles="Administrador">
+        <div class="hub-mod-icon"><i class="fas fa-cog"></i></div>
+        <div class="hub-mod-name">Configuración DIAN</div>
+        <div class="hub-mod-desc">Setup de facturación<br>electrónica DIAN</div>
+      </a>
+
+      <a href="impuestos_configuracion.html" class="hub-module-card hc-amber"
+         data-roles="Administrador, Contador">
+        <div class="hub-mod-icon"><i class="fas fa-percent"></i></div>
+        <div class="hub-mod-name">Impuestos</div>
+        <div class="hub-mod-desc">Configuración de impuestos<br>y declarativas fiscales</div>
+      </a>
+
+    </div>
+
+    <!-- ── Sistema ── -->
+    <div class="hub-section-label">Sistema</div>
+    <div class="hub-modules-grid">
+
+      <a href="auditoria.html" class="hub-module-card hc-orange"
+         data-roles="Administrador, Auditor">
+        <div class="hub-mod-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="hub-mod-name">Auditoría</div>
+        <div class="hub-mod-desc">Trazabilidad de cambios<br>y actividad del sistema</div>
+      </a>
+
+      <a href="seguridad_usuarios.html" class="hub-module-card hc-purple"
+         data-roles="Administrador">
+        <div class="hub-mod-icon"><i class="fas fa-shield-halved"></i></div>
+        <div class="hub-mod-name">Seguridad y Usuarios</div>
+        <div class="hub-mod-desc">Roles, permisos<br>y control de acceso</div>
+      </a>
+
+    </div>
+
+    <!-- ── Actividad reciente + Alertas ── -->
+    <div class="row g-3 mt-2">
+
+      <!-- Últimas ventas -->
+      <div class="col-lg-7">
+        <div class="card" style="border-radius:18px;">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-clock-rotate-left"></i> Últimas Ventas</div>
+            <a href="informes_ventas.html" class="btn-pos outline sm">Ver todas</a>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="table" id="recentSalesTable">
+              <thead><tr><th>Código</th><th>Cliente</th><th>Total</th><th>Método</th><th>Estado</th></tr></thead>
+              <tbody id="recentSalesBody">
+                <tr><td colspan="5" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i>Cargando&hellip;</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stock crítico -->
+      <div class="col-lg-5">
+        <div class="card" style="border-radius:18px; height:100%;">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-triangle-exclamation" style="color:var(--warning);"></i> Stock Crítico</div>
+            <a href="inventario.html" class="btn-pos outline sm">Gestionar</a>
+          </div>
+          <div id="stockAlertsList" style="padding:8px 0; max-height:240px; overflow-y:auto;">
+            <div class="text-center text-muted py-3" style="font-size:13px;"><i class="fas fa-spinner fa-spin me-2"></i>Cargando&hellip;</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /hub-body -->
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer style="
+    text-align:center; padding:20px 40px;
+    border-top:1px solid var(--border);
+    background: linear-gradient(180deg,#fff,#f8fafc);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  ">
+    <span style="font-size:12px; color:var(--muted); font-weight:500;">
+      <span style="display:inline-flex;align-items:center;gap:7px;">
+        <span style="width:22px;height:22px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;"><i class="fas fa-store"></i></span>
+        <strong style="color:var(--text-2);">InvorixTech</strong>
+      </span>
+          </span>
+    <span style="font-size:11.5px; color:var(--muted);">
+      &copy; 2026 &mdash; Todos los derechos reservados &middot;
+      <a href="#" style="color:var(--primary); text-decoration:none; font-weight:600;">Soporte</a>
+      &middot;
+      <a href="#" style="color:var(--primary); text-decoration:none; font-weight:600;">Privacidad</a>
+    </span>
+  </footer>
+
+</div><!-- /hub-wrapper -->
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="../JS/utils.js"></script>
+<script>
+  // Fecha
+  document.getElementById('fecha-hoy').textContent =
+    new Date().toLocaleDateString('es-ES', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  // Animación escalonada de módulos
+  document.querySelectorAll('.hub-module-card').forEach((card, i) => {
+    card.style.animationDelay = (0.04 * i + 0.25) + 's';
+    card.style.animationFillMode = 'both';
+  });
+
+  async function loadDashboard() {
+    try {
+      const d = await fetch('../PHP/api_dashboard.php').then(r => r.json());
+      document.getElementById('kpi-ventas').textContent    = '$' + d.ventas_mes.toLocaleString('es-ES',{minimumFractionDigits:2});
+      document.getElementById('kpi-ordenes').textContent   = d.ordenes_mes;
+      document.getElementById('kpi-productos').textContent = d.total_productos;
+      document.getElementById('kpi-clientes').textContent  = d.total_clientes;
+
+      // ── Trend badges ─────────────────────────────────
+      if (d.ordenes_mes > 0) {
+        const tV = document.getElementById('kpi-ventas-trend');
+        const tO = document.getElementById('kpi-ordenes-trend');
+        tV.style.display = 'inline-block';
+        document.getElementById('kpi-ventas-pct').textContent = d.ordenes_mes + ' órdenes';
+        tO.style.display = 'inline-block';
+        document.getElementById('kpi-ordenes-pct').textContent = 'este mes';
+      }
+      if (d.stock_alertas && d.stock_alertas.length) {
+        const sa = document.getElementById('kpi-stock-alert');
+        sa.style.display = 'inline-block';
+        sa.className = 'stat-change down';
+        sa.innerHTML = '<i class="fas fa-triangle-exclamation me-1"></i>' + d.stock_alertas.length + ' alertas';
+        document.getElementById('alertBadge').style.display = 'inline-flex';
+        document.getElementById('alertCount').textContent   = d.stock_alertas.length;
+      }
+      if (d.total_clientes > 0) {
+        const tc = document.getElementById('kpi-clientes-trend');
+        tc.style.display = 'inline-block';
+        document.getElementById('kpi-clientes-lbl').textContent = 'clientes activos';
+      }
+
+      // ── Recent sales table ────────────────────────────
+      const salesBody = document.getElementById('recentSalesBody');
+      const estadoBadge = { 'Completado':'badge-success','Pendiente':'badge-warning','Cancelado':'badge-danger' };
+      if (d.ultimas_ventas && d.ultimas_ventas.length) {
+        salesBody.innerHTML = d.ultimas_ventas.map(v => `
+          <tr>
+            <td><span class="fw-600" style="font-size:12px;">${v.codigo}</span></td>
+            <td style="font-size:12.5px;">${v.cliente || 'Cliente general'}</td>
+            <td class="fw-600 text-primary" style="font-size:12.5px;">$${parseFloat(v.total).toLocaleString('es-ES',{minimumFractionDigits:2})}</td>
+            <td style="font-size:12px;">${v.metodo_pago}</td>
+            <td><span class="badge-pos ${estadoBadge[v.estado]||'badge-muted'}">${v.estado}</span></td>
+          </tr>`).join('');
+      } else {
+        salesBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Sin ventas registradas aún</td></tr>';
+      }
+
+      // ── Stock alerts list ─────────────────────────────
+      const alertsList = document.getElementById('stockAlertsList');
+      if (d.stock_alertas && d.stock_alertas.length) {
+        alertsList.innerHTML = d.stock_alertas.map(a => `
+          <div style="display:flex;align-items:center;gap:12px;padding:9px 18px;border-bottom:1px solid var(--border);">
+            <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;${a.alerta==='agotado'?'background:var(--danger-light);color:var(--danger);':'background:var(--warning-light);color:var(--warning);'}">
+              <i class="fas ${a.alerta==='agotado'?'fa-ban':'fa-triangle-exclamation'}"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.nombre}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${a.alerta==='agotado'?'Sin stock':'Stock: '+a.stock+' uds (mín. '+a.stock_minimo+')'}</div>
+            </div>
+            <span class="badge-pos ${a.alerta==='agotado'?'badge-danger':'badge-warning'}">${a.alerta==='agotado'?'Agotado':'Bajo'}</span>
+          </div>`).join('');
+      } else {
+        alertsList.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:20px 18px;color:var(--muted);font-size:13px;"><i class="fas fa-circle-check" style="color:var(--success);font-size:18px;"></i> Todo el stock está en niveles correctos</div>`;
+      }
+    } catch(e) {
+      console.error('Dashboard error:', e);
+    }
+  }
+
+  loadDashboard();
+</script>
+<script src="../JS/session.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

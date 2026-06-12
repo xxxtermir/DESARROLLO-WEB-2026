@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Contables | InvorixTech</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="../CSS/estilos.css" rel="stylesheet">
+    <style>
+        .report-card { border-radius: 12px; overflow: hidden; }
+        .report-header { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: white; padding: 20px; }
+        .report-section { margin: 30px 0; }
+        .report-table { width: 100%; border-collapse: collapse; }
+        .report-table th { background: #f1f5f9; border-bottom: 2px solid #e2e8f0; padding: 12px; text-align: left; font-weight: 600; }
+        .report-table td { border-bottom: 1px solid #e2e8f0; padding: 12px; }
+        .report-table tr:hover { background: #f8fafc; }
+        .report-total { background: #f1f5f9; font-weight: 600; }
+        .valor-positivo { color: #10b981; text-align: right; font-weight: 500; }
+        .valor-negativo { color: #ef4444; text-align: right; font-weight: 500; }
+        .report-grupo { font-weight: 600; background: #f1f5f9; }
+        .btn-export { padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .tabs-reportes { border-bottom: 2px solid #e2e8f0; margin-bottom: 24px; }
+        .tab-reporte { padding: 12px 24px; cursor: pointer; border: none; background: transparent; color: #64748b; font-weight: 500; border-bottom: 3px solid transparent; transition: all 0.3s; }
+        .tab-reporte.active { color: #4f46e5; border-bottom-color: #4f46e5; }
+    </style>
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+    <div class="container-lg">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-chart-bar"></i> InvorixTech Reportes
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <span class="nav-link"><i class="fas fa-user-circle"></i> <span id="usuario-nombre"></span></span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:cerrarSesion()"><i class="fas fa-sign-out-alt"></i> Salir</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="container-lg mt-4 mb-4">
+    <!-- HEADER -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1><i class="fas fa-chart-line"></i> Reportes Contables</h1>
+            <p class="text-muted">Análisis financiero y estados contables</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <button class="btn btn-outline-secondary btn-sm" onclick="exportarPDF()">
+                <i class="fas fa-download"></i> Descargar PDF
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="exportarExcel()">
+                <i class="fas fa-file-excel"></i> Exportar Excel
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="imprimirReporte()">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label"><small>Período Desde</small></label>
+                    <input type="date" id="filtro-desde" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><small>Período Hasta</small></label>
+                    <input type="date" id="filtro-hasta" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><small>Tipo Reporte</small></label>
+                    <select id="filtro-tipo" class="form-select form-select-sm">
+                        <option value="mayor">Libro Mayor</option>
+                        <option value="balance">Balance General</option>
+                        <option value="resultados">Estado de Resultados</option>
+                        <option value="saldos_prueba">Saldos de Prueba</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><small>&nbsp;</small></label>
+                    <button class="btn btn-sm btn-primary w-100" onclick="cargarReporte()">
+                        <i class="fas fa-sync"></i> Actualizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO DEL REPORTE -->
+    <div id="contenido-reporte" class="card border-0 shadow-sm report-card">
+        <div class="report-header">
+            <h5 id="titulo-reporte" class="mb-0">Selecciona un reporte</h5>
+            <small id="periodo-reporte"></small>
+        </div>
+        <div class="card-body" id="body-reporte" style="min-height: 400px;">
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-chart-line" style="font-size: 48px; opacity: 0.3;"></i>
+                <p class="mt-3">Selecciona parámetros y haz clic en "Actualizar"</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../JS/utils.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        verificarSesion();
+        
+        // Fechas por defecto
+        const hoy = new Date();
+        const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+        
+        document.getElementById('filtro-desde').valueAsDate = inicio;
+        document.getElementById('filtro-hasta').valueAsDate = hoy;
+    });
+
+    async function cargarReporte() {
+        const tipo = document.getElementById('filtro-tipo').value;
+        const desde = document.getElementById('filtro-desde').value;
+        const hasta = document.getElementById('filtro-hasta').value;
+        
+        if (!desde || !hasta) {
+            alert('Por favor selecciona ambas fechas');
+            return;
+        }
+
+        try {
+            let url = `../PHP/api_reportes_contables.php?action=${tipo}&fecha_desde=${desde}&fecha_hasta=${hasta}`;
+            
+            const resp = await fetch(url);
+            const data = await resp.json();
+
+            if (data.success) {
+                mostrarReporte(tipo, data.data, desde, hasta);
+            } else {
+                document.getElementById('body-reporte').innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+            }
+        } catch (e) {
+            document.getElementById('body-reporte').innerHTML = `<div class="alert alert-danger">Error: ${e.message}</div>`;
+        }
+    }
+
+    function mostrarReporte(tipo, datos, desde, hasta) {
+        const titulo = {
+            'mayor': 'Libro Mayor',
+            'balance': 'Balance General',
+            'resultados': 'Estado de Resultados',
+            'saldos_prueba': 'Saldos de Prueba'
+        };
+
+        document.getElementById('titulo-reporte').textContent = titulo[tipo];
+        document.getElementById('periodo-reporte').textContent = `Período: ${desde} a ${hasta}`;
+
+        let html = '';
+        
+        switch(tipo) {
+            case 'mayor':
+                html = renderMayor(datos);
+                break;
+            case 'balance':
+                html = renderBalance(datos);
+                break;
+            case 'resultados':
+                html = renderResultados(datos);
+                break;
+            case 'saldos_prueba':
+                html = renderSaldosPrueba(datos);
+                break;
+        }
+
+        document.getElementById('body-reporte').innerHTML = html;
+    }
+
+    function renderMayor(mayor) {
+        let html = '<div class="report-section">';
+        
+        for (const [cta_id, cuenta] of Object.entries(mayor)) {
+            html += `
+                <div style="margin-bottom: 30px; page-break-inside: avoid;">
+                    <h6 class="report-grupo">${cuenta.codigo} - ${cuenta.nombre}</h6>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Fecha</th>
+                                <th style="width: 300px;">Descripción</th>
+                                <th style="width: 100px;" class="text-end">Débito</th>
+                                <th style="width: 100px;" class="text-end">Crédito</th>
+                                <th style="width: 100px;" class="text-end">Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let saldoAcum = 0;
+            cuenta.movimientos.forEach(mov => {
+                saldoAcum += (parseFloat(mov.debito) - parseFloat(mov.credito));
+                html += `
+                    <tr>
+                        <td>${mov.fecha}</td>
+                        <td><small>${mov.descripcion || '-'}</small></td>
+                        <td class="text-end">${parseFloat(mov.debito) > 0 ? '$ ' + parseFloat(mov.debito).toLocaleString('es-CO') : '-'}</td>
+                        <td class="text-end">${parseFloat(mov.credito) > 0 ? '$ ' + parseFloat(mov.credito).toLocaleString('es-CO') : '-'}</td>
+                        <td class="text-end"><strong>${'$ ' + saldoAcum.toLocaleString('es-CO')}</strong></td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                        <tfoot>
+                            <tr class="report-total">
+                                <td colspan="2">Total ${cuenta.nombre}</td>
+                                <td class="text-end">$ ${parseFloat(cuenta.totales.debito).toLocaleString('es-CO')}</td>
+                                <td class="text-end">$ ${parseFloat(cuenta.totales.credito).toLocaleString('es-CO')}</td>
+                                <td class="text-end">$ ${(parseFloat(cuenta.totales.debito) - parseFloat(cuenta.totales.credito)).toLocaleString('es-CO')}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+        }
+
+        html += '</div>';
+        return html;
+    }
+
+    function renderBalance(balance) {
+        let html = `<div class="report-section">`;
+        
+        // ACTIVO
+        html += `
+            <h6 class="report-grupo">ACTIVO</h6>
+            <table class="report-table" style="width: 50%; margin-bottom: 20px;">
+                <thead><tr><th>Cuenta</th><th class="text-end">Saldo</th></tr></thead>
+                <tbody>
+        `;
+
+        let totalActivoCorr = 0, totalActivoNoCor = 0;
+        
+        balance.activo.corriente.forEach(cta => {
+            html += `<tr><td>${cta.codigo} ${cta.nombre}</td><td class="text-end">$ ${parseFloat(cta.saldo).toLocaleString('es-CO')}</td></tr>`;
+            totalActivoCorr += parseFloat(cta.saldo);
+        });
+
+        html += `<tr class="report-total"><td>Activo Corriente</td><td class="text-end">$ ${totalActivoCorr.toLocaleString('es-CO')}</td></tr>`;
+
+        balance.activo.no_corriente.forEach(cta => {
+            html += `<tr><td>${cta.codigo} ${cta.nombre}</td><td class="text-end">$ ${parseFloat(cta.saldo).toLocaleString('es-CO')}</td></tr>`;
+            totalActivoNoCor += parseFloat(cta.saldo);
+        });
+
+        html += `<tr class="report-total"><td>Activo No Corriente</td><td class="text-end">$ ${totalActivoNoCor.toLocaleString('es-CO')}</td></tr>`;
+        html += `<tr style="background: #e0e7ff; font-weight: 700;"><td>TOTAL ACTIVO</td><td class="text-end">$ ${balance.activo.total.toLocaleString('es-CO')}</td></tr>`;
+        html += `</tbody></table>`;
+
+        // PASIVO Y PATRIMONIO
+        html += `
+            <h6 class="report-grupo">PASIVO Y PATRIMONIO</h6>
+            <table class="report-table" style="width: 50%;">
+                <thead><tr><th>Cuenta</th><th class="text-end">Saldo</th></tr></thead>
+                <tbody>
+        `;
+
+        let totalPasivoCorr = 0, totalPatrimonio = 0;
+        
+        balance.pasivo.corriente.forEach(cta => {
+            html += `<tr><td>${cta.codigo} ${cta.nombre}</td><td class="text-end">$ ${parseFloat(cta.saldo).toLocaleString('es-CO')}</td></tr>`;
+            totalPasivoCorr += parseFloat(cta.saldo);
+        });
+
+        html += `<tr class="report-total"><td>Pasivo Corriente</td><td class="text-end">$ ${totalPasivoCorr.toLocaleString('es-CO')}</td></tr>`;
+        html += `<tr class="report-total"><td>TOTAL PASIVO</td><td class="text-end">$ ${balance.pasivo.total.toLocaleString('es-CO')}</td></tr>`;
+        html += `<tr class="report-total"><td>TOTAL PATRIMONIO</td><td class="text-end">$ ${balance.patrimonio.total.toLocaleString('es-CO')}</td></tr>`;
+        html += `<tr style="background: #e0e7ff; font-weight: 700;"><td>TOTAL PASIVO + PATRIMONIO</td><td class="text-end">$ ${balance.pasivo_patrimonio_total.toLocaleString('es-CO')}</td></tr>`;
+        html += `</tbody></table>`;
+
+        // Validación
+        const diferencia = Math.abs(balance.activo.total - balance.pasivo_patrimonio_total);
+        if (diferencia < 0.01) {
+            html += '<div class="alert alert-success mt-3"><i class="fas fa-check-circle"></i> Balance cuadra correctamente</div>';
+        } else {
+            html += `<div class="alert alert-warning mt-3"><i class="fas fa-exclamation-triangle"></i> Diferencia: $ ${diferencia.toLocaleString('es-CO')}</div>`;
+        }
+
+        html += '</div>';
+        return html;
+    }
+
+    function renderResultados(estado) {
+        let html = `<div class="report-section"><table class="report-table" style="width: 60%; margin: 0 auto;">`;
+        
+        html += `<tr class="report-grupo"><td colspan="2">${estado.periodo}</td></tr>`;
+        html += `<tr><td colspan="2"><h6 class="mb-0">INGRESOS</h6></td></tr>`;
+        
+        estado.ingresos.forEach(ing => {
+            html += `<tr><td>${ing.codigo} ${ing.nombre}</td><td class="text-end">$ ${parseFloat(ing.valor).toLocaleString('es-CO')}</td></tr>`;
+        });
+        
+        html += `<tr class="report-total"><td>Total Ingresos</td><td class="text-end">$ ${parseFloat(estado.total_ingresos).toLocaleString('es-CO')}</td></tr>`;
+        
+        html += `<tr style="height: 8px;"></tr>`;
+        html += `<tr><td colspan="2"><h6 class="mb-0">COSTOS</h6></td></tr>`;
+        
+        estado.costos.forEach(costo => {
+            html += `<tr><td>${costo.codigo} ${costo.nombre}</td><td class="text-end">$ ${parseFloat(costo.valor).toLocaleString('es-CO')}</td></tr>`;
+        });
+        
+        html += `<tr class="report-total"><td>Total Costos</td><td class="text-end">$ ${parseFloat(estado.total_costos).toLocaleString('es-CO')}</td></tr>`;
+        html += `<tr class="report-total"><td>UTILIDAD BRUTA</td><td class="text-end valor-positivo">$ ${parseFloat(estado.utilidad_bruta).toLocaleString('es-CO')}</td></tr>`;
+        
+        html += `<tr style="height: 8px;"></tr>`;
+        html += `<tr><td colspan="2"><h6 class="mb-0">GASTOS</h6></td></tr>`;
+        
+        estado.gastos.forEach(gasto => {
+            html += `<tr><td>${gasto.codigo} ${gasto.nombre}</td><td class="text-end">$ ${parseFloat(gasto.valor).toLocaleString('es-CO')}</td></tr>`;
+        });
+        
+        html += `<tr class="report-total"><td>Total Gastos</td><td class="text-end">$ ${parseFloat(estado.total_gastos).toLocaleString('es-CO')}</td></tr>`;
+        html += `<tr style="background: #e0e7ff; font-weight: 700;"><td>UTILIDAD OPERACIONAL</td><td class="text-end valor-positivo">$ ${parseFloat(estado.utilidad_operacional).toLocaleString('es-CO')}</td></tr>`;
+        
+        html += `</table></div>`;
+        return html;
+    }
+
+    function renderSaldosPrueba(prueba) {
+        let html = `<div class="report-section"><table class="report-table">`;
+        html += `<thead><tr><th>Código</th><th>Cuenta</th><th>Naturaleza</th><th class="text-end">Débito</th><th class="text-end">Crédito</th></tr></thead><tbody>`;
+        
+        prueba.cuentas.forEach(cta => {
+            html += `
+                <tr>
+                    <td>${cta.codigo}</td>
+                    <td>${cta.nombre}</td>
+                    <td><small>${cta.naturaleza}</small></td>
+                    <td class="text-end">$ ${parseFloat(cta.debito).toLocaleString('es-CO')}</td>
+                    <td class="text-end">$ ${parseFloat(cta.credito).toLocaleString('es-CO')}</td>
+                </tr>
+            `;
+        });
+        
+        html += `</tbody><tfoot>`;
+        html += `<tr class="report-total"><td colspan="3">TOTALES</td><td class="text-end">$ ${parseFloat(prueba.total_debito).toLocaleString('es-CO')}</td><td class="text-end">$ ${parseFloat(prueba.total_credito).toLocaleString('es-CO')}</td></tr>`;
+        
+        if (prueba.balanceado) {
+            html += `<tr><td colspan="5"><div class="alert alert-success mb-0"><i class="fas fa-check-circle"></i> Los saldos están balanceados</div></td></tr>`;
+        } else {
+            html += `<tr><td colspan="5"><div class="alert alert-danger mb-0"><i class="fas fa-exclamation-triangle"></i> Los saldos NO están balanceados</div></td></tr>`;
+        }
+        
+        html += `</tfoot></table></div>`;
+        return html;
+    }
+
+    function exportarPDF() {
+        alert('Función de exportar PDF en desarrollo');
+    }
+
+    function exportarExcel() {
+        alert('Función de exportar Excel en desarrollo');
+    }
+
+    function imprimirReporte() {
+        window.print();
+    }
+
+    function cerrarSesion() {
+        if (confirm('¿Cerrar sesión?')) {
+            window.location.href = 'login.html';
+        }
+    }
+</script>
+</body>
+</html>

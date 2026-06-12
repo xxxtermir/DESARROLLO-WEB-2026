@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvorixTech · Informe de Ventas</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="menu_admin.html" class="pbar-brand">
+          <div class="pbar-brand-icon"><i class="fas fa-store"></i></div>
+          <div>
+            <div class="pbar-brand-name">InvorixTech</div>
+          </div>
+        </a>
+        <div class="pbar-divider"></div>
+        <div class="topbar-title"><i class="fas fa-chart-line"></i> Informe de Ventas</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user">
+          <div class="user-avatar">AD</div>
+          <div><div class="user-name">Administrador</div><div class="user-role">Super Admin</div></div>
+        </div>
+        <a href="menu_admin.html" class="btn-pbar-back"><i class="fas fa-th-large"></i> Menú</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h1>Informe de Ventas</h1>
+          <p>Historial completo de transacciones realizadas</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+          <input type="date" class="form-pos sm" id="dateFrom" style="width:auto;">
+          <span class="text-muted">–</span>
+          <input type="date" class="form-pos sm" id="dateTo" style="width:auto;">
+          <button class="btn-pos primary sm" onclick="filterTable()"><i class="fas fa-filter"></i> Filtrar</button>
+          <button class="btn-pos outline sm"><i class="fas fa-file-pdf"></i> Exportar</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon primary"><i class="fas fa-dollar-sign"></i></div>
+            <div><div class="stat-value" id="stat-total-ventas">&hellip;</div><div class="stat-label">Total ventas</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon success"><i class="fas fa-receipt"></i></div>
+            <div><div class="stat-value" id="stat-transacciones">&hellip;</div><div class="stat-label">Transacciones</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon warning"><i class="fas fa-calculator"></i></div>
+            <div><div class="stat-value" id="stat-ticket-prom">&hellip;</div><div class="stat-label">Ticket promedio</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon danger"><i class="fas fa-xmark-circle"></i></div>
+            <div><div class="stat-value" id="stat-canceladas">&hellip;</div><div class="stat-label">Canceladas</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-header flex-wrap gap-2">
+          <div class="card-title"><i class="fas fa-list"></i> Historial de ventas</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <div class="input-group-pos" style="min-width:220px;">
+              <input type="text" class="form-pos sm" placeholder="Buscar cliente o N° orden..." id="searchInput" oninput="filterTable()">
+              <button class="btn-pos primary sm"><i class="fas fa-search"></i></button>
+            </div>
+            <select class="form-pos sm" style="width:auto;" id="statusFilter" onchange="filterTable()">
+              <option value="">Todos</option><option>Completado</option><option>Pendiente</option><option>Cancelado</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="table">
+            <thead>
+              <tr><th># Orden</th><th>Cliente</th><th>Productos</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Método</th><th>Fecha</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="ventasBody"></tbody>
+          </table>
+        </div>
+        <div class="card-body d-flex justify-content-between" style="border-top:1px solid var(--border);">
+          <span class="text-muted" style="font-size:12.5px;" id="tableInfo"></span>
+          <div class="d-flex gap-2">
+            <button class="btn-pos outline sm"><i class="fas fa-file-excel"></i> Excel</button>
+            <button class="btn-pos outline sm"><i class="fas fa-file-pdf"></i> PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="../JS/utils.js"></script>
+<script>
+let ventas = [];
+const estadoBadge = { 'Completado':'badge-success', 'Pendiente':'badge-warning', 'Cancelado':'badge-danger' };
+const metodoBadge = m => m === 'Efectivo' ? 'badge-success' : m === 'Crédito' ? 'badge-danger' : 'badge-cyan';
+
+function renderTable(list) {
+  document.getElementById('ventasBody').innerHTML = list.length ? list.map(v => `
+    <tr>
+      <td class="fw-600">${v.codigo || '#' + v.id}</td>
+      <td>${v.cliente || '—'}</td>
+      <td>—</td>
+      <td>$${parseFloat(v.subtotal).toFixed(2)}</td>
+      <td class="text-muted">$${parseFloat(v.iva).toFixed(2)}</td>
+      <td class="fw-600">$${parseFloat(v.total).toFixed(2)}</td>
+      <td><span class="badge-pos ${metodoBadge(v.metodo_pago)}">${v.metodo_pago}</span></td>
+      <td>${v.created_at ? v.created_at.split(' ')[0] : '—'}</td>
+      <td><span class="badge-pos ${estadoBadge[v.estado]||'badge-muted'}">${v.estado}</span></td>
+    </tr>`).join('') :
+    '<tr><td colspan="9"><div class="empty-state"><i class="fas fa-receipt"></i><p>Sin resultados</p></div></td></tr>';
+  document.getElementById('tableInfo').textContent = `Mostrando ${list.length} de ${ventas.length} ventas`;
+}
+
+function filterTable() {
+  const q  = document.getElementById('searchInput').value.toLowerCase();
+  const st = document.getElementById('statusFilter').value;
+  renderTable(ventas.filter(v =>
+    (!q  || (v.codigo||'').toLowerCase().includes(q) || (v.cliente||'').toLowerCase().includes(q)) &&
+    (!st || v.estado === st)
+  ));
+}
+
+async function loadData() {
+  try {
+    ventas = await fetch('../PHP/api_ventas.php').then(r => r.json());
+    const completadas = ventas.filter(v => v.estado === 'Completado');
+    const totalVentas = completadas.reduce((s, v) => s + parseFloat(v.total), 0);
+    const canceladas  = ventas.filter(v => v.estado === 'Cancelado').length;
+    const ticketProm  = completadas.length ? totalVentas / completadas.length : 0;
+    document.getElementById('stat-total-ventas').textContent  = '$' + totalVentas.toLocaleString('es-ES', {minimumFractionDigits:2});
+    document.getElementById('stat-transacciones').textContent = ventas.length;
+    document.getElementById('stat-ticket-prom').textContent   = '$' + ticketProm.toLocaleString('es-ES', {minimumFractionDigits:2});
+    document.getElementById('stat-canceladas').textContent    = canceladas;
+    renderTable(ventas);
+  } catch(e) { toast('Error al cargar ventas', 'e'); }
+}
+
+loadData();
+</script>
+<script src="../JS/session.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

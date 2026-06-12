@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - Oportunidades | InvorixTech</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../CSS/estilos.css">
+    <style>
+        .oportunidad-card {
+            border-left: 4px solid var(--primary);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .oportunidad-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+        }
+
+        .etapa-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .etapa-prospecto { background: #dbeafe; color: #0c4a6e; }
+        .etapa-contacto { background: #e0e7ff; color: #3730a3; }
+        .etapa-propuesta { background: #fef3c7; color: #78350f; }
+        .etapa-negociacion { background: #fce7f3; color: #831843; }
+        .etapa-cierre { background: #d1fae5; color: #065f46; }
+        .etapa-ganada { background: #dcfce7; color: #15803d; }
+        .etapa-perdida { background: #fee2e2; color: #7c2d12; }
+
+        .probabilidad-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .probabilidad-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .modal-lg-custom {
+            max-width: 900px;
+        }
+
+        .seguimiento-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .seguimiento-item {
+            padding: 12px;
+            border-left: 2px solid var(--primary);
+            margin-bottom: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .stats-kpi {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stats-kpi-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stats-kpi-label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="hub-topbar">
+    <div class="container-fluid px-4">
+        <div class="row align-items-center h-100">
+            <div class="col">
+                <h2 class="mb-0" style="font-size: 20px; font-weight: 600;">
+                    <i class="fas fa-handshake" style="color: var(--primary); margin-right: 8px;"></i>
+                    CRM - Gestión de Oportunidades
+                </h2>
+            </div>
+            <div class="col-auto d-flex align-items-center gap-3">
+                <div class="notif-bell-wrap">
+                    <button class="notif-btn" onclick="loadNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notif-count" style="display:none;">0</span>
+                    </button>
+                    <div class="notif-dropdown" id="notif-dropdown" style="display:none;">
+                        <div class="notif-hdr">
+                            <strong>Notificaciones</strong>
+                        </div>
+                        <div class="notif-list" id="notif-list"></div>
+                        <div class="notif-footer">
+                            <a href="#" onclick="markAllRead()">Marcar todas como leídas</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-info">
+                    <div style="text-align: right;">
+                        <div class="user-name">-</div>
+                        <div class="user-role" style="font-size: 12px;">-</div>
+                    </div>
+                    <div class="user-avatar">
+                        <span id="user-initials">--</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-hub-logout" onclick="if(confirm('¿Estás seguro de que deseas cerrar sesión?')) { InvorixSession.logout(); return false; }">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container-fluid px-4 py-4">
+    <!-- KPIs -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-kpi">
+                <div class="stats-kpi-number" id="total-oportunidades">0</div>
+                <div class="stats-kpi-label">Oportunidades totales</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-kpi">
+                <div class="stats-kpi-number" id="valor-pipeline">$0</div>
+                <div class="stats-kpi-label">Valor pipeline</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-kpi">
+                <div class="stats-kpi-number" id="tasa-ganancia">0%</div>
+                <div class="stats-kpi-label">Tasa de ganancia</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-kpi">
+                <div class="stats-kpi-number" id="pendientes">0</div>
+                <div class="stats-kpi-label">Seguimientos pendientes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" onclick="showNewOportunidadModal()">
+                    <i class="fas fa-plus"></i> Nueva oportunidad
+                </button>
+                <select class="form-select" style="max-width: 200px;" id="filter-etapa" onchange="filterByEtapa()">
+                    <option value="">Todas las etapas</option>
+                    <option value="Prospecto">Prospecto</option>
+                    <option value="Contacto">Contacto</option>
+                    <option value="Propuesta">Propuesta</option>
+                    <option value="Negociación">Negociación</option>
+                    <option value="Cierre">Cierre</option>
+                    <option value="Ganada">Ganada</option>
+                    <option value="Perdida">Perdida</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- OPORTUNIDADES LIST -->
+    <div id="oportunidades-container"></div>
+</div>
+
+<!-- MODAL: NUEVA/EDITAR OPORTUNIDAD -->
+<div class="modal fade" id="oportunidadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg-custom">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <span id="modal-title-new">Nueva Oportunidad</span>
+                    <span id="modal-title-edit" style="display:none;">Editar Oportunidad</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="oportunidad-id">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nombre de la oportunidad *</label>
+                        <input type="text" class="form-control" id="oportunidad-nombre" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cliente *</label>
+                        <select class="form-control" id="oportunidad-cliente" required>
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Etapa</label>
+                        <select class="form-control" id="oportunidad-etapa">
+                            <option value="Prospecto">Prospecto</option>
+                            <option value="Contacto">Contacto</option>
+                            <option value="Propuesta">Propuesta</option>
+                            <option value="Negociación">Negociación</option>
+                            <option value="Cierre">Cierre</option>
+                            <option value="Ganada">Ganada</option>
+                            <option value="Perdida">Perdida</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Valor estimado ($)</label>
+                        <input type="number" class="form-control" id="oportunidad-valor" min="0" step="0.01">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Probabilidad (%)</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="oportunidad-probabilidad" min="0" max="100" value="50">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Prioridad</label>
+                        <select class="form-control" id="oportunidad-prioridad">
+                            <option value="Baja">Baja</option>
+                            <option value="Media" selected>Media</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Crítica">Crítica</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control" id="oportunidad-desc" rows="3"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha de cierre esperada</label>
+                    <input type="date" class="form-control" id="oportunidad-fecha-cierre">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveOportunidad()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: VER DETALLES & SEGUIMIENTO -->
+<div class="modal fade" id="detallesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg-custom">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detalles-titulo">Detalles de Oportunidad</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Cliente:</strong> <span id="detalles-cliente">-</span></p>
+                        <p><strong>Valor:</strong> <span id="detalles-valor">$0</span></p>
+                        <p><strong>Probabilidad:</strong> <span id="detalles-probabilidad">0%</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Etapa:</strong> <span id="detalles-etapa">-</span></p>
+                        <p><strong>Prioridad:</strong> <span id="detalles-prioridad">-</span></p>
+                        <p><strong>Creada:</strong> <span id="detalles-created">-</span></p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6 class="mb-3">Seguimientos</h6>
+                <div class="seguimiento-list" id="seguimiento-list-container"></div>
+
+                <hr>
+
+                <h6 class="mb-3">Agregar seguimiento</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <select class="form-control form-control-sm" id="nuevo-seguimiento-tipo">
+                            <option value="Nota">Nota</option>
+                            <option value="Llamada">Llamada</option>
+                            <option value="Email">Email</option>
+                            <option value="Reunión">Reunión</option>
+                            <option value="Mensaje">Mensaje</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <input type="text" class="form-control form-control-sm" id="nuevo-seguimiento-desc" placeholder="Descripción...">
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="addSeguimiento()">+ Agregar</button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-danger" onclick="deleteOportunidad()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../JS/utils.js"></script>
+<script src="../JS/session.js"></script>
+
+<script>
+let currentOportunidadId = null;
+let oportunidades = [];
+let clientes = [];
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+    loadOportunidades();
+    loadClientes();
+});
+
+// ============ LOAD ============
+async function loadOportunidades() {
+    try {
+        const res = await fetch('../PHP/api_oportunidades.php?action=list');
+        if (!res.ok) throw new Error('Error loading opportunities');
+        
+        oportunidades = await res.json();
+        renderOportunidades(oportunidades);
+        updateKPIs();
+    } catch (e) {
+        console.error('Error:', e);
+        console.log('Error al cargar oportunidades:', e.message);
+    }
+}
+
+async function loadClientes() {
+    try {
+        const res = await fetch('../PHP/api_clientes.php');
+        if (!res.ok) throw new Error('Error loading clients');
+        
+        clientes = await res.json();
+        const select = document.getElementById('oportunidad-cliente');
+        select.innerHTML = '<option value="">Seleccionar cliente...</option>' +
+            clientes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+    } catch (e) {
+        console.error('Error:', e);
+    }
+}
+
+// ============ RENDER ============
+function renderOportunidades(items) {
+    const container = document.getElementById('oportunidades-container');
+    if (items.length === 0) {
+        container.innerHTML = '<div class="alert alert-info"><i class="fas fa-inbox"></i> No hay oportunidades</div>';
+        return;
+    }
+
+    container.innerHTML = items.map(op => `
+        <div class="card oportunidad-card mb-3">
+            <div class="card-body">
+                <div class="row align-items-start">
+                    <div class="col-md-7">
+                        <h6 class="mb-2">${op.nombre}</h6>
+                        <small class="text-muted">${getClienteName(op.id_cliente)}</small><br>
+                        <span class="etapa-badge etapa-${op.etapa.toLowerCase()}">${op.etapa}</span>
+                        <div class="probabilidad-bar">
+                            <div class="probabilidad-fill" style="width: ${op.probabilidad}%"></div>
+                        </div>
+                        <small class="text-muted">${op.probabilidad}% probabilidad</small>
+                    </div>
+                    <div class="col-md-5 text-end">
+                        <div class="mb-2">
+                            <strong style="font-size: 18px; color: var(--primary);">$${formatNumber(op.valor_estimado)}</strong>
+                        </div>
+                        <small class="text-muted d-block">Valor estimado</small>
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-outline-primary" onclick="showDetallesModal(${op.id})">
+                                <i class="fas fa-eye"></i> Ver
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="showEditModal(${op.id})">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ============ MODALS ============
+function showNewOportunidadModal() {
+    document.getElementById('oportunidad-id').value = '';
+    document.getElementById('modal-title-new').style.display = 'inline';
+    document.getElementById('modal-title-edit').style.display = 'none';
+    document.getElementById('oportunidad-nombre').value = '';
+    document.getElementById('oportunidad-cliente').value = '';
+    document.getElementById('oportunidad-etapa').value = 'Prospecto';
+    document.getElementById('oportunidad-valor').value = '';
+    document.getElementById('oportunidad-probabilidad').value = '50';
+    document.getElementById('oportunidad-prioridad').value = 'Media';
+    document.getElementById('oportunidad-desc').value = '';
+    document.getElementById('oportunidad-fecha-cierre').value = '';
+    
+    new bootstrap.Modal(document.getElementById('oportunidadModal')).show();
+}
+
+function showEditModal(id) {
+    const op = oportunidades.find(o => o.id === id);
+    if (!op) return;
+    
+    document.getElementById('oportunidad-id').value = op.id;
+    document.getElementById('modal-title-new').style.display = 'none';
+    document.getElementById('modal-title-edit').style.display = 'inline';
+    document.getElementById('oportunidad-nombre').value = op.nombre;
+    document.getElementById('oportunidad-cliente').value = op.id_cliente;
+    document.getElementById('oportunidad-etapa').value = op.etapa;
+    document.getElementById('oportunidad-valor').value = op.valor_estimado;
+    document.getElementById('oportunidad-probabilidad').value = op.probabilidad;
+    document.getElementById('oportunidad-prioridad').value = op.prioridad;
+    document.getElementById('oportunidad-desc').value = op.descripcion || '';
+    document.getElementById('oportunidad-fecha-cierre').value = op.fecha_cierre || '';
+    
+    new bootstrap.Modal(document.getElementById('oportunidadModal')).show();
+}
+
+async function showDetallesModal(id) {
+    const op = oportunidades.find(o => o.id === id);
+    if (!op) return;
+    
+    currentOportunidadId = id;
+    
+    document.getElementById('detalles-titulo').textContent = op.nombre;
+    document.getElementById('detalles-cliente').textContent = getClienteName(op.id_cliente);
+    document.getElementById('detalles-valor').textContent = '$' + formatNumber(op.valor_estimado);
+    document.getElementById('detalles-probabilidad').textContent = op.probabilidad + '%';
+    document.getElementById('detalles-etapa').innerHTML = `<span class="etapa-badge etapa-${op.etapa.toLowerCase()}">${op.etapa}</span>`;
+    document.getElementById('detalles-prioridad').textContent = op.prioridad;
+    document.getElementById('detalles-created').textContent = new Date(op.created_at).toLocaleDateString('es-CO');
+    
+    // Load seguimientos
+    try {
+        const res = await fetch(`../PHP/api_oportunidades.php?action=getSeguimientos&id=${id}`);
+        const seguimientos = await res.json();
+        const container = document.getElementById('seguimiento-list-container');
+        container.innerHTML = seguimientos.length === 0 
+            ? '<p class="text-muted"><small>Sin seguimientos</small></p>'
+            : seguimientos.map(s => `
+                <div class="seguimiento-item">
+                    <strong>${s.tipo}</strong> - ${s.descripcion || '-'}<br>
+                    <small class="text-muted">${new Date(s.created_at).toLocaleString('es-CO')}</small>
+                </div>
+            `).join('');
+    } catch (e) {
+        console.error('Error:', e);
+    }
+    
+    new bootstrap.Modal(document.getElementById('detallesModal')).show();
+}
+
+// ============ ACTIONS ============
+async function saveOportunidad() {
+    const id = document.getElementById('oportunidad-id').value;
+    const data = {
+        nombre: document.getElementById('oportunidad-nombre').value,
+        id_cliente: document.getElementById('oportunidad-cliente').value,
+        etapa: document.getElementById('oportunidad-etapa').value,
+        valor_estimado: parseFloat(document.getElementById('oportunidad-valor').value) || 0,
+        probabilidad: parseInt(document.getElementById('oportunidad-probabilidad').value) || 50,
+        prioridad: document.getElementById('oportunidad-prioridad').value,
+        descripcion: document.getElementById('oportunidad-desc').value,
+        fecha_cierre: document.getElementById('oportunidad-fecha-cierre').value,
+    };
+    
+    try {
+        const method = id ? 'update' : 'create';
+        const res = await fetch('../PHP/api_oportunidades.php?action=' + method, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(id ? { ...data, id } : data)
+        });
+        
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('oportunidadModal')).hide();
+            loadOportunidades();
+            console.log(id ? 'Oportunidad actualizada' : 'Oportunidad creada');
+        } else {
+            alert('Error al guardar');
+        }
+    } catch (e) {
+        console.error('Error:', e);
+        alert('Error: ' + e.message);
+    }
+}
+
+async function deleteOportunidad() {
+    if (!currentOportunidadId) return;
+    if (!confirm('¿Estás seguro?')) return;
+    
+    try {
+        const res = await fetch(`../PHP/api_oportunidades.php?action=delete&id=${currentOportunidadId}`, {
+            method: 'POST'
+        });
+        
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('detallesModal')).hide();
+            loadOportunidades();
+            console.log('Oportunidad eliminada');
+        }
+    } catch (e) {
+        console.error('Error:', e);
+    }
+}
+
+async function addSeguimiento() {
+    const tipo = document.getElementById('nuevo-seguimiento-tipo').value;
+    const desc = document.getElementById('nuevo-seguimiento-desc').value;
+    
+    if (!desc.trim()) {
+        alert('Ingresa una descripción');
+        return;
+    }
+    
+    try {
+        const res = await fetch('../PHP/api_oportunidades.php?action=addSeguimiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_oportunidad: currentOportunidadId, tipo, descripcion: desc })
+        });
+        
+        if (res.ok) {
+            document.getElementById('nuevo-seguimiento-desc').value = '';
+            // Reload seguimientos
+            const res2 = await fetch(`../PHP/api_oportunidades.php?action=getSeguimientos&id=${currentOportunidadId}`);
+            const seguimientos = await res2.json();
+            const container = document.getElementById('seguimiento-list-container');
+            container.innerHTML = seguimientos.map(s => `
+                <div class="seguimiento-item">
+                    <strong>${s.tipo}</strong> - ${s.descripcion || '-'}<br>
+                    <small class="text-muted">${new Date(s.created_at).toLocaleString('es-CO')}</small>
+                </div>
+            `).join('');
+        }
+    } catch (e) {
+        console.error('Error:', e);
+    }
+}
+
+function filterByEtapa() {
+    const etapa = document.getElementById('filter-etapa').value;
+    const filtered = etapa ? oportunidades.filter(o => o.etapa === etapa) : oportunidades;
+    renderOportunidades(filtered);
+}
+
+// ============ HELPERS ============
+function getClienteName(id) {
+    return clientes.find(c => c.id === id)?.nombre || 'Desconocido';
+}
+
+function updateKPIs() {
+    const total = oportunidades.length;
+    const valorPipeline = oportunidades.reduce((sum, o) => sum + (o.valor_estimado * o.probabilidad / 100), 0);
+    const ganadas = oportunidades.filter(o => o.etapa === 'Ganada').length;
+    const tasaGanancia = total > 0 ? Math.round((ganadas / total) * 100) : 0;
+    
+    document.getElementById('total-oportunidades').textContent = total;
+    document.getElementById('valor-pipeline').textContent = '$' + formatNumber(valorPipeline);
+    document.getElementById('tasa-ganancia').textContent = tasaGanancia + '%';
+    document.getElementById('pendientes').textContent = '0';
+}
+
+// Notification bell (from session.js)
+async function loadNotifications() {
+    // Placeholder
+}
+
+function markAllRead() {
+    // Placeholder
+}
+</script>
+</body>
+</html>

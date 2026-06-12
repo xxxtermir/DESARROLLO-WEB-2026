@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvorixTech &mdash; Inventario</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="menu_admin.html" class="pbar-brand">
+          <div class="pbar-brand-icon"><i class="fas fa-store"></i></div>
+          <div>
+            <div class="pbar-brand-name">InvorixTech</div>
+          </div>
+        </a>
+        <div class="pbar-divider"></div>
+        <div class="topbar-title"><i class="fas fa-boxes-stacked"></i> Inventario</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-user">
+          <div class="user-avatar">AD</div>
+          <div><div class="user-name">Administrador</div><div class="user-role">Super Admin</div></div>
+        </div>
+        <a href="menu_admin.html" class="btn-pbar-back"><i class="fas fa-th-large"></i> Menú</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+          <h1>Inventario de Productos</h1>
+          <p>Consulta y gestiona el stock de todos los productos</p>
+        </div>
+        <button class="btn-pos primary" onclick="openModal('modalAdd')">
+          <i class="fas fa-plus"></i> Nuevo Producto
+        </button>
+      </div>
+
+      <!-- Stats rapidas -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon primary"><i class="fas fa-cubes"></i></div>
+            <div><div class="stat-value" id="stat-total">-</div><div class="stat-label">Total productos</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon success"><i class="fas fa-circle-check"></i></div>
+            <div><div class="stat-value" id="stat-instock">-</div><div class="stat-label">En stock</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon warning"><i class="fas fa-triangle-exclamation"></i></div>
+            <div><div class="stat-value" id="stat-lowstock">-</div><div class="stat-label">Stock bajo</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon danger"><i class="fas fa-ban"></i></div>
+            <div><div class="stat-value" id="stat-nostock">-</div><div class="stat-label">Sin stock</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="card">
+        <div class="card-header flex-wrap gap-2">
+          <div class="card-title"><i class="fas fa-list"></i> Listado de productos</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <div class="input-group-pos" style="min-width:220px;">
+              <input type="text" class="form-pos sm" id="searchInput" placeholder="Buscar producto..." oninput="filterTable()">
+              <button class="btn-pos primary sm"><i class="fas fa-search"></i></button>
+            </div>
+            <select class="form-pos sm" style="width:auto;" onchange="filterTable()" id="catFilter">
+              <option value="">Todas las categorias</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="table" id="inventoryTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Producto</th>
+                <th>Categoria</th>
+                <th>Stock</th>
+                <th>Precio Costo</th>
+                <th>Precio Venta</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+        <div class="card-body d-flex justify-content-between align-items-center" style="border-top:1px solid var(--border);">
+          <span class="text-muted" style="font-size:12.5px;" id="tableInfo">Cargando...</span>
+          <div class="d-flex gap-2">
+            <button class="btn-pos outline sm"><i class="fas fa-file-excel"></i> Exportar</button>
+            <button class="btn-pos outline sm"><i class="fas fa-print"></i> Imprimir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGREGAR -->
+<div class="modal-overlay" id="modalAdd">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-hdr-title"><i class="fas fa-plus-circle"></i> Nuevo Producto</div>
+      <button class="modal-close" onclick="closeModal('modalAdd')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-bdy">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="label-pos">Nombre del producto</label>
+          <input type="text" class="form-pos" id="addNombre" placeholder="Ej: Laptop Dell Inspiron">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Categoria</label>
+          <select class="form-pos" id="addCategoria"></select>
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Stock inicial</label>
+          <input type="number" class="form-pos" id="addStock" min="0" value="0">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Stock m&iacute;nimo</label>
+          <input type="number" class="form-pos" id="addStockMin" min="0" value="5" title="Alerta cuando el stock baje de este nivel">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Precio costo ($)</label>
+          <input type="number" class="form-pos" id="addCosto" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Precio venta ($)</label>
+          <input type="number" class="form-pos" id="addVenta" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-pos secondary" onclick="closeModal('modalAdd')">Cancelar</button>
+      <button class="btn-pos primary" onclick="addProduct()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modalEdit">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-hdr-title"><i class="fas fa-pen"></i> Editar Producto</div>
+      <button class="modal-close" onclick="closeModal('modalEdit')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-bdy">
+      <div class="row g-3">
+        <input type="hidden" id="editIdx">
+        <div class="col-12">
+          <label class="label-pos">Nombre del producto</label>
+          <input type="text" class="form-pos" id="editNombre">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Categoria</label>
+          <select class="form-pos" id="editCategoria"></select>
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Stock</label>
+          <input type="number" class="form-pos" id="editStock" min="0">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Stock m&iacute;nimo</label>
+          <input type="number" class="form-pos" id="editStockMin" min="0">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Precio costo ($)</label>
+          <input type="number" class="form-pos" id="editCosto" min="0" step="0.01">
+        </div>
+        <div class="col-6">
+          <label class="label-pos">Precio venta ($)</label>
+          <input type="number" class="form-pos" id="editVenta" min="0" step="0.01">
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-pos secondary" onclick="closeModal('modalEdit')">Cancelar</button>
+      <button class="btn-pos primary" onclick="saveEdit()"><i class="fas fa-save"></i> Actualizar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="../JS/utils.js"></script>
+<script>
+const API = '../PHP/api_productos.php';
+const API_CAT = '../PHP/api_categorias.php';
+let products = [];
+let categorias = [];
+
+const $ = id => document.getElementById(id);
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+function stockBadge(s, min) {
+  if (+s === 0)       return '<span class="badge-pos badge-danger">Sin stock</span>';
+  if (+s <= +min)     return '<span class="badge-pos badge-warning">Stock bajo (' + s + ')</span>';
+  return '<span class="badge-pos badge-success">En stock (' + s + ')</span>';
+}
+
+function renderTable(list) {
+  const tbody = $('inventoryBody');
+  tbody.innerHTML = list.length ? list.map(p => `
+    <tr>
+      <td class="text-muted">${p.id}</td>
+      <td class="fw-600">${p.nombre}</td>
+      <td><span class="badge-pos badge-primary">${p.categoria || '&mdash;'}</span></td>
+      <td>${p.stock}</td>
+      <td>$${parseFloat(p.precio_costo).toFixed(2)}</td>
+      <td class="fw-600">$${parseFloat(p.precio_venta).toFixed(2)}</td>
+      <td>${stockBadge(p.stock, p.stock_minimo)}</td>
+      <td>
+        <div class="d-flex gap-1">
+          <button class="btn-pos warning sm icon-only" title="Editar"   onclick="openEdit(${p.id})"><i class="fas fa-pen"></i></button>
+          <button class="btn-pos danger  sm icon-only" title="Eliminar" onclick="deleteProduct(${p.id},'${p.nombre.replace(/'/g,"\\'")}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`).join('') :
+    '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-box-open"></i><p>No se encontraron productos</p></div></td></tr>';
+  $('tableInfo').textContent = `Mostrando ${list.length} de ${products.length} productos`;
+}
+
+function filterTable() {
+  const q   = $('searchInput').value.toLowerCase();
+  const cat = $('catFilter').value;
+  renderTable(products.filter(p =>
+    (!q   || p.nombre.toLowerCase().includes(q) || (p.categoria||'').toLowerCase().includes(q)) &&
+    (!cat || p.categoria === cat)
+  ));
+}
+
+async function loadData() {
+  try {
+    const [prods, cats] = await Promise.all([
+      fetch(API).then(r => r.json()),
+      fetch(API_CAT).then(r => r.json()),
+    ]);
+    products   = prods;
+    categorias = cats;
+
+    // Actualizar stats
+    const total    = prods.length;
+    const inStock  = prods.filter(p => +p.stock > +p.stock_minimo).length;
+    const lowStock = prods.filter(p => +p.stock > 0 && +p.stock <= +p.stock_minimo).length;
+    const noStock  = prods.filter(p => +p.stock === 0).length;
+    $('stat-total').textContent    = total;
+    $('stat-instock').textContent  = inStock;
+    $('stat-lowstock').textContent = lowStock;
+    $('stat-nostock').textContent  = noStock;
+
+    // Poblar dropdowns de categorias
+    const catOpts = cats.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+    $('addCategoria').innerHTML  = catOpts;
+    $('editCategoria').innerHTML = catOpts;
+    $('catFilter').innerHTML = '<option value="">Todas las categorias</option>' + catOpts;
+
+    renderTable(products);
+  } catch(e) {
+    toast('Error al cargar productos. Verifica conexion.', 'e');
+  }
+}
+
+async function addProduct() {
+  const nombre = $('addNombre').value.trim();
+  if (!nombre) { toast('El nombre es requerido', 'e'); return; }
+  const catNombre = $('addCategoria').value;
+  const cat = categorias.find(c => c.nombre === catNombre);
+  const body = {
+    nombre,
+    id_categoria: cat ? cat.id : null,
+    stock:         +$('addStock').value    || 0,
+    stock_minimo:  +$('addStockMin').value || 5,
+    precio_costo:  +$('addCosto').value    || 0,
+    precio_venta:  +$('addVenta').value    || 0,
+  };
+  const res  = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (data.ok) { closeModal('modalAdd'); loadData(); toast('Producto agregado correctamente', 's'); }
+  else toast('Error: ' + data.msg, 'e');
+}
+
+function openEdit(id) {
+  const p = products.find(x => x.id == id);
+  if (!p) return;
+  $('editIdx').value      = id;
+  $('editNombre').value   = p.nombre;
+  $('editCategoria').value = p.categoria || '';
+  $('editStock').value    = p.stock;
+  $('editStockMin').value = p.stock_minimo;
+  $('editCosto').value    = p.precio_costo;
+  $('editVenta').value    = p.precio_venta;
+  openModal('modalEdit');
+}
+
+async function saveEdit() {
+  const id = +$('editIdx').value;
+  const catNombre = $('editCategoria').value;
+  const cat = categorias.find(c => c.nombre === catNombre);
+  const body = {
+    nombre:       $('editNombre').value.trim(),
+    id_categoria: cat ? cat.id : null,
+    stock:        +$('editStock').value,
+    stock_minimo: +$('editStockMin').value || 5,
+    precio_costo: +$('editCosto').value,
+    precio_venta: +$('editVenta').value,
+  };
+  const res  = await fetch(API + '?id=' + id, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (data.ok) { closeModal('modalEdit'); loadData(); toast('Producto actualizado', 's'); }
+  else toast('Error: ' + data.msg, 'e');
+}
+
+async function deleteProduct(id, nombre) {
+  if (!confirm(`Eliminar "${nombre}"?`)) return;
+  const res  = await fetch(API + '?id=' + id, { method:'DELETE' });
+  const data = await res.json();
+  if (data.ok) { loadData(); toast('Producto eliminado', 'e'); }
+  else toast('Error: ' + data.msg, 'e');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+loadData();
+</script>
+<script src="../JS/session.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
